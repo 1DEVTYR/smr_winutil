@@ -1,0 +1,15 @@
+CARPETA DE INSTALADORES LOCALES
+================================
+
+Coloca aqui el instalador .exe de Cisco Packet Tracer
+(se descarga desde Cisco NetAcad; no se puede bajar con winget).
+
+  - El nombre del archivo debe contener "PacketTracer" (da igual mayusculas,
+    espacios o guiones bajos). Ejemplos validos:
+        PacketTracer_821_64bit_setup-signed.exe
+        Cisco Packet Tracer 8.2.2 Windows 64bit.exe
+  - Si hay varios, se usa el mas reciente.
+  - Esta carpeta debe estar JUNTO a SMR_WinUtil.exe (o a main.py).
+
+Desde la pestana "Despliegue de Aula", el boton
+"Instalar Packet Tracer (Local)" lo ejecuta en modo silencioso.

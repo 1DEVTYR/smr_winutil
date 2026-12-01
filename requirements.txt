@@ -1,0 +1,3 @@
+customtkinter>=5.2.2
+psutil>=5.9        # se usará en las pestañas 2 y 4 (adaptadores de red, RAM, discos)
+pyinstaller>=6.0   # solo para compilar el .exe
