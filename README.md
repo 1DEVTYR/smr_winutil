@@ -26,7 +26,7 @@ Expand-Archive -Path $zip -DestinationPath $installPath -Force
 & (Join-Path $installPath 'SMR_WinUtil_v0.2.5.exe')
 ```
 
-La aplicación es portable: este método extrae los archivos, pero no crea una entrada de desinstalación. Al ejecutarla aparece una consola con el logo ASCII de SMR WinUtil, la autoría y el copyright; Windows puede pedir confirmación de administrador.
+La aplicación es portable: este método extrae los archivos, pero no crea una entrada de desinstalación. Para ver el logo ASCII, la autoría y los mensajes en la misma ventana, abre PowerShell con **Ejecutar como administrador** antes de pegar el bloque. Si PowerShell no está elevado, Windows muestra el aviso UAC y abre una consola separada para la aplicación.
 
 ## Funciones
 
