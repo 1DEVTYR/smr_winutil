@@ -210,6 +210,15 @@ class ClaudeCodeTab(BaseTab):
 
     @staticmethod
     def _install_ollama_worker():
+        if find_ollama_executable():
+            return None
+        try:
+            ollama_request("/api/tags", timeout=2)
+        except (urllib.error.URLError, TimeoutError, OSError):
+            pass
+        else:
+            return None
+
         winget = shutil.which("winget")
         if not winget:
             raise RuntimeError("No se encontró winget para instalar Ollama.")
@@ -223,6 +232,16 @@ class ClaudeCodeTab(BaseTab):
         )
         if result.returncode != 0:
             details = (result.stderr or result.stdout).strip()
+            if (
+                result.returncode & 0xFFFFFFFF == 0x80070020
+                or "0x80070020" in details.lower()
+            ):
+                raise RuntimeError(
+                    "Winget no pudo instalar Ollama porque un archivo está en uso. "
+                    "Cierra Ollama y otros instaladores; si sigue fallando, reinicia "
+                    "Windows y vuelve a intentarlo."
+                    + (f"\n\n{details}" if details else "")
+                )
             raise RuntimeError(details or f"winget terminó con código {result.returncode}.")
         if not find_ollama_executable():
             raise RuntimeError(
@@ -232,6 +251,15 @@ class ClaudeCodeTab(BaseTab):
 
     def _on_ollama_installed(self, result):
         self._set_busy(False)
+        if result is None:
+            self._message.configure(
+                text="Ollama ya está instalada o en ejecución; no se volvió a instalar."
+            )
+            self.app.log(
+                "Ollama ya está instalada o en ejecución; se omitió winget.", "info"
+            )
+            self.refresh_status()
+            return
         self.app.log(
             f"Ollama instalado mediante winget (código {result.returncode}).", "ok"
         )
