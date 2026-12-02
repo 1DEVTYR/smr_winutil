@@ -1490,7 +1490,9 @@ class AILocalTab(BaseTab):
 
         self._append_chat(
             "JARVISBuild",
-            "Tu asistente local. Instala JARVISBuild para descargar un modelo y empezar.",
+            "JARVIS no queda listo al instalar SMR WinUtil. Pulsa Instalar JARVISBuild "
+            "para configurar Ollama, preparar OpenJarvis y descargar el modelo elegido. "
+            "Necesitas Internet y Python 3; la primera configuración puede tardar.",
         )
 
     def _run(self, args, timeout=30):

@@ -35,7 +35,11 @@ La aplicación es portable: este método extrae los archivos, pero no crea una e
 - Asistente JARVIS con modelos locales de Ollama.
 - Chat local de código con Ollama, separado del cliente oficial de Claude Code.
 
-Las funciones de inteligencia artificial son opcionales. Para usar los modelos locales, instala Ollama y descarga un modelo compatible desde la aplicación. Algunas funciones de voz dependen de los servicios disponibles en el navegador.
+[Consulta la guía de usuario de JARVIS y Claude Code](GUIA_USUARIO.md).
+
+> **Importante:** instalar SMR WinUtil no deja JARVIS listo para usar. En **IA Local**, pulsa **Instalar JARVISBuild** y espera a que se configure Ollama/OpenJarvis y se descargue el modelo. Hace falta Internet; la versión descargada también requiere Python 3 instalado. Esta preparación inicial puede tardar.
+
+Las funciones de inteligencia artificial son opcionales. Algunas funciones de voz dependen de los servicios disponibles en el navegador.
 
 ## Privacidad
 

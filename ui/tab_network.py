@@ -223,6 +223,7 @@ h1{margin:0;font-size:21px;font-weight:650} .subtitle{margin:4px 0 0;color:var(-
 button{border:1px solid #267596;border-radius:8px;background:#123d53;color:#e5faff;padding:9px 13px;
 font:inherit;cursor:pointer;transition:background .15s,border-color .15s}button:hover{background:#185675}
 .content{max-width:1500px;margin:auto;padding:24px 30px 34px}
+section[id]{scroll-margin-top:20px}
 .eyebrow{margin-bottom:10px;color:#91a19a;font-size:10px;font-weight:700;letter-spacing:.13em}
 .metrics{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:12px;margin-bottom:16px}
 .metric-card,.panel{min-width:0;border:1px solid var(--line);border-radius:11px;background:var(--panel)}
@@ -306,6 +307,14 @@ no envía payloads ni genera tráfico de carga. El panel limita /api/data a 30 y
 <div class="footer">SMR WinUtil · los resultados no salen de este ordenador</div></main></div></div>
 <script>
 const cell=(row,value)=>{const td=document.createElement('td');td.textContent=value??'';row.append(td)};
+const navLinks=Array.from(document.querySelectorAll('.nav a'));
+function activateNav(hash){const selected=navLinks.find(link=>link.hash===hash)||navLinks[0];
+navLinks.forEach(link=>link.classList.toggle('active',link===selected))}
+navLinks.forEach(link=>link.addEventListener('click',event=>{const target=document.getElementById(link.hash.slice(1));
+if(!target)return;event.preventDefault();target.scrollIntoView({behavior:'smooth',block:'start'});
+history.replaceState(null,'',link.hash);activateNav(link.hash)}));
+window.addEventListener('hashchange',()=>activateNav(window.location.hash));
+if(window.location.hash)activateNav(window.location.hash);
 let connectionData=[],refreshController=null,refreshId=0,auditController=null,auditId=0;
 function renderConnections(items){const body=document.querySelector('#connectionRows');body.replaceChildren();
 items.forEach(x=>{const row=document.createElement('tr');[x.proceso,x.estado,x.local,x.remoto].forEach(v=>cell(row,v));body.append(row)})}

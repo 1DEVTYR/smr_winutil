@@ -16,7 +16,8 @@ python -m PyInstaller --noconfirm --clean "SMR_WinUtil_v0.2.5.spec" || goto :err
 echo [4/4] Preparando paquete local para uso autorizado...
 copy /y "LICENSE.txt" "dist\LICENSE.txt" >nul
 copy /y "README.md" "dist\README.md" >nul
-powershell -NoProfile -ExecutionPolicy Bypass -Command "Compress-Archive -LiteralPath 'dist\SMR_WinUtil_v0.2.5.exe','dist\README.md','dist\LICENSE.txt' -DestinationPath 'dist\SMR_WinUtil_v0.2.5.zip' -Force" || goto :error
+copy /y "GUIA_USUARIO.md" "dist\GUIA_USUARIO.md" >nul
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Compress-Archive -LiteralPath 'dist\SMR_WinUtil_v0.2.5.exe','dist\README.md','dist\LICENSE.txt','dist\GUIA_USUARIO.md' -DestinationPath 'dist\SMR_WinUtil_v0.2.5.zip' -Force" || goto :error
 
 if exist "build\SMR_WinUtil_v0.2.5" rmdir /s /q "build\SMR_WinUtil_v0.2.5"
 
