@@ -1,0 +1,17 @@
+LICENCIA DE USO DE SMR WinUtil
+Copyright (c) 2026. Todos los derechos reservados.
+
+Se concede permiso para instalar y utilizar SMR WinUtil en equipos propios,
+laboratorios docentes y entornos gestionados por el usuario autorizado.
+
+Queda prohibida la redistribucion, venta, sublicencia, modificacion,
+ingenieria inversa o distribucion de codigo fuente salvo autorizacion
+expresa por escrito del titular.
+
+El software se proporciona "tal cual", sin garantia de cualquier tipo,
+expresa o implicita. El titular no sera responsable por danos derivados
+de su uso, incluida la perdida de datos o la interrupcion del servicio.
+
+Packet Tracer y las marcas relacionadas pertenecen a sus respectivos
+titulares. Su instalador debe utilizarse conforme a la licencia vigente
+de Cisco/Cisco Networking Academy.
