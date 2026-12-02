@@ -10,6 +10,24 @@ Herramientas de mantenimiento, hardware, redes e inteligencia artificial local p
 2. Ejecuta `SMR_WinUtil_v0.2.5.exe`.
 3. Acepta el aviso de Windows: la aplicación solicita permisos de administrador al iniciarse.
 
+También puedes descargarlo, extraerlo y ejecutarlo desde PowerShell:
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$zip = Join-Path $env:TEMP 'SMR_WinUtil_v0.2.5.zip'
+$installPath = Join-Path $env:LOCALAPPDATA 'Programs\SMR_WinUtil'
+
+Invoke-WebRequest `
+  -Uri 'https://github.com/1DEVTYR/smr_winutil/raw/refs/heads/main/dist/SMR_WinUtil_v0.2.5.zip' `
+  -OutFile $zip
+
+New-Item -ItemType Directory -Path $installPath -Force | Out-Null
+Expand-Archive -Path $zip -DestinationPath $installPath -Force
+& (Join-Path $installPath 'SMR_WinUtil_v0.2.5.exe')
+```
+
+La aplicación es portable: este método extrae los archivos, pero no crea una entrada de desinstalación. Al ejecutarla aparece una consola con el logo ASCII de SMR WinUtil, la autoría y el copyright; Windows puede pedir confirmación de administrador.
+
 ## Funciones
 
 - Mantenimiento del sistema e información de hardware.

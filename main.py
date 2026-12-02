@@ -9,11 +9,35 @@ import sys
 import traceback
 
 
+def _print_startup_banner() -> None:
+    from core.config import APP_NAME, APP_VERSION
+
+    logo = (
+        "   #####   #     #  ######\n"
+        "  #       ##   ##  #     #\n"
+        "  #       # # # #  #     #\n"
+        "   #####   #  #  #  ######\n"
+        "        #  #     #  #  #\n"
+        "        #  #     #  #   #\n"
+        "   #####   #     #  #    #"
+    )
+    print()
+    print(logo)
+    print(f"  {APP_NAME.upper()}  v{APP_VERSION}")
+    print("  SMR DEV  |  By Tyr")
+    print("  Copyright (c) 2026. Todos los derechos reservados.")
+    print("  Utilidad tecnica de aula para Windows")
+    print("=" * 64)
+    print("[INFO] Iniciando aplicación...")
+
+
 def main() -> int:
     from core.admin import fatal_dialog, is_admin, relaunch_as_admin
     from core.config import APP_DIR, APP_NAME, IS_WINDOWS
 
+    _print_startup_banner()
     if IS_WINDOWS and "--no-admin" not in sys.argv and not is_admin():
+        print("[INFO] Solicitando permisos de administrador (UAC)...")
         if relaunch_as_admin():
             return 0
         fatal_dialog(
