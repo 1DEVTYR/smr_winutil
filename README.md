@@ -4,20 +4,26 @@ Utilidades de mantenimiento, hardware, redes e IA local para Windows. Versión: 
 
 ## Descarga e instalación
 
-Cuando el titular haya autorizado la distribución y se publique una Release, puedes descargar el ZIP desde PowerShell. Este ejemplo supone que el repositorio se llamará `SMR-WinUtil`:
+GitHub no puede previsualizar el ejecutable porque está almacenado con Git LFS; eso no impide descargarlo. Actualmente no hay una Release publicada, así que los enlaces `releases/latest/download/...` devuelven 404. Descarga el ZIP de la versión actual desde [dist/SMR_WinUtil_v0.2.5.zip](https://github.com/1DEVTYR/smr_winutil/raw/refs/heads/main/dist/SMR_WinUtil_v0.2.5.zip).
+
+Para descargarlo, extraerlo y abrir la aplicación, ejecuta este bloque en PowerShell:
 
 ```powershell
-$repo = "1DEVTYR/SMR-WinUtil"
+$url = "https://github.com/1DEVTYR/smr_winutil/raw/refs/heads/main/dist/SMR_WinUtil_v0.2.5.zip"
 $zip = Join-Path $env:USERPROFILE "Downloads\SMR_WinUtil_v0.2.5.zip"
-$destino = Join-Path $env:USERPROFILE "Downloads\SMR-WinUtil"
-Invoke-WebRequest "https://github.com/$repo/releases/latest/download/SMR_WinUtil_v0.2.5.zip" -OutFile $zip
-Expand-Archive -LiteralPath $zip -DestinationPath $destino -Force
-Start-Process -FilePath (Join-Path $destino "SMR_WinUtil_v0.2.5.exe")
+$destino = Join-Path $env:USERPROFILE "Downloads\SMR_WinUtil"
+try {
+    Invoke-WebRequest -Uri $url -OutFile $zip
+    Expand-Archive -LiteralPath $zip -DestinationPath $destino -Force
+    Start-Process -FilePath (Join-Path $destino "SMR_WinUtil_v0.2.5.exe")
+} catch {
+    Write-Error "No se pudo descargar o iniciar SMR WinUtil: $($_.Exception.Message)"
+}
 ```
 
-También puedes abrir la sección [Releases](https://github.com/1DEVTYR/SMR-WinUtil/releases) y descargar el ZIP manualmente. Windows solicitará permisos de administrador al iniciar la aplicación.
+Al iniciar la aplicación, Windows solicitará permisos de administrador.
 
-La licencia actual **no permite publicar, vender ni redistribuir** el código o el ejecutable sin autorización expresa por escrito del titular. El comando de descarga solo funcionará después de obtener esa autorización y publicar el ZIP en una Release.
+La licencia actual **no permite publicar, vender ni redistribuir** el código o el ejecutable sin autorización expresa por escrito del titular. Antes de compartir el ZIP o el ejecutable, consulta [LICENSE.txt](LICENSE.txt) y obtén el permiso correspondiente.
 
 ## Ejecutable
 
@@ -30,8 +36,8 @@ El ZIP generado es para uso propio autorizado; no lo subas a Releases ni lo comp
 Requiere Python 3.13 y Windows:
 
 ```powershell
-git clone https://github.com/1DEVTYR/SMR-WinUtil.git
-Set-Location SMR-WinUtil
+git clone https://github.com/1DEVTYR/smr_winutil.git
+Set-Location smr_winutil
 py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
