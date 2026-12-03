@@ -27,7 +27,7 @@ ollama list
 
 Si `ollama` no se reconoce después de instalarla, cierra y vuelve a abrir PowerShell. No es necesario instalar Ollama de nuevo si ya funciona.
 
-Si la instalación automática indica que WinGet no está disponible, instala **App Installer** desde Microsoft Store o descarga Ollama desde [ollama.com/download](https://ollama.com/download). Después, vuelve a SMR WinUtil y pulsa **Instalar Ollama** o **Instalar JARVISBuild**; la aplicación comprobará que el motor local responde antes de continuar.
+Si SMR WinUtil indica que WinGet no está disponible, instala **App Installer** desde Microsoft Store o descarga Ollama desde [ollama.com/download](https://ollama.com/download). Después, vuelve a SMR WinUtil y pulsa **Instalar Ollama** o **Instalar JARVISBuild**; la aplicación comprobará que el motor local responde antes de continuar.
 
 ![Pantalla principal de JARVIS con el historial, chat y panel Obsidian](assets/jarvis-home.png)
 

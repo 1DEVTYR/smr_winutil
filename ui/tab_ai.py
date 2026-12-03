@@ -329,7 +329,10 @@ def install_ollama_and_start():
                 "https://ollama.com/download."
             ) from exc
         except OSError as exc:
-            raise RuntimeError(f"No se pudo iniciar WinGet: {exc}") from exc
+            raise RuntimeError(
+                f"No se pudo iniciar WinGet: {exc}\n\n"
+                "Instala Ollama manualmente desde https://ollama.com/download."
+            ) from exc
 
         executable = find_ollama_executable()
         if not executable:
@@ -346,7 +349,9 @@ def install_ollama_and_start():
                 )
             if result.returncode != 0:
                 raise RuntimeError(
-                    details or f"WinGet terminó con código {result.returncode}."
+                    (details or f"WinGet terminó con código {result.returncode}.")
+                    + "\n\nInstala Ollama manualmente desde "
+                    "https://ollama.com/download."
                 )
             raise RuntimeError(
                 "WinGet terminó, pero no se encontró ollama.exe. "
