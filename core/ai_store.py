@@ -1,5 +1,6 @@
 """Persistencia local de conversaciones y recuerdos de los asistentes."""
 
+import json
 import os
 import sqlite3
 import threading
@@ -13,6 +14,15 @@ _DATABASE_LOCK = threading.RLock()
 _ASSISTANTS = {"jarvis", "claude"}
 _MAX_MESSAGE_LENGTH = 12000
 _MAX_MEMORY_LENGTH = 5000
+_SETTING_DEFAULTS = {
+    "model": "",
+    "language": "es-ES",
+    "voice": "",
+    "auto_speak": True,
+    "address_as_amo": True,
+    "memory_enabled": False,
+}
+_SETTING_STRING_LIMITS = {"model": 120, "language": 16, "voice": 256}
 
 
 class ConversationNotFoundError(ValueError):
@@ -66,6 +76,12 @@ def _connection():
             );
             CREATE INDEX IF NOT EXISTS memories_by_assistant
                 ON memories (assistant, id DESC);
+            CREATE TABLE IF NOT EXISTS assistant_settings (
+                assistant TEXT NOT NULL,
+                key TEXT NOT NULL,
+                value TEXT NOT NULL,
+                PRIMARY KEY (assistant, key)
+            );
             """
         )
         try:
@@ -230,3 +246,55 @@ def memory_context(assistant, max_chars=12000):
         entries.append(entry)
         length += len(entry)
     return "\n".join(entries)
+
+
+def get_assistant_settings(assistant):
+    _validate_assistant(assistant)
+    with _connection() as connection:
+        rows = connection.execute(
+            "SELECT key, value FROM assistant_settings WHERE assistant = ?",
+            (assistant,),
+        ).fetchall()
+    settings = dict(_SETTING_DEFAULTS)
+    for row in rows:
+        if row["key"] not in _SETTING_DEFAULTS:
+            continue
+        try:
+            settings[row["key"]] = json.loads(row["value"])
+        except json.JSONDecodeError as exc:
+            raise RuntimeError(
+                f"La configuración guardada para {row['key']} no es válida."
+            ) from exc
+    return settings
+
+
+def save_assistant_settings(assistant, settings):
+    _validate_assistant(assistant)
+    if not isinstance(settings, dict) or not settings:
+        raise ValueError("Indica al menos una preferencia para guardar.")
+
+    normalized = {}
+    for key, value in settings.items():
+        if key not in _SETTING_DEFAULTS:
+            raise ValueError(f"La preferencia {key!r} no está permitida.")
+        if key in _SETTING_STRING_LIMITS:
+            if not isinstance(value, str) or len(value) > _SETTING_STRING_LIMITS[key]:
+                raise ValueError(f"El valor de {key} no es válido.")
+            if key == "language" and value not in {
+                "es-ES", "en-US", "fr-FR", "de-DE", "pt-BR",
+            }:
+                raise ValueError("El idioma seleccionado no está disponible.")
+        elif not isinstance(value, bool):
+            raise ValueError(f"El valor de {key} debe ser verdadero o falso.")
+        normalized[key] = value
+
+    with _connection() as connection:
+        connection.executemany(
+            "INSERT INTO assistant_settings (assistant, key, value) VALUES (?, ?, ?) "
+            "ON CONFLICT (assistant, key) DO UPDATE SET value = excluded.value",
+            [
+                (assistant, key, json.dumps(value, ensure_ascii=False))
+                for key, value in normalized.items()
+            ],
+        )
+    return get_assistant_settings(assistant)

@@ -17,4 +17,5 @@ virtualenv/
 .env
 .env.*
 !.env.example
+/obsidian_memory/
 .vscode/

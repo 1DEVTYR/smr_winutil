@@ -1,69 +1,119 @@
-# Guía de uso de SMR WinUtil
+# Guía práctica de JARVIS y Claude Code
 
-Esta guía explica los flujos básicos de **JARVISBuild** y **Claude Code**. Ambos usan Ollama y modelos descargados en el equipo, pero son herramientas distintas.
+SMR WinUtil incluye interfaces para asistentes locales, pero **instalar SMR WinUtil no instala automáticamente todos sus motores, modelos ni clientes**. Completa los pasos de preparación antes de usar cada herramienta.
 
-> **Importante:** instalar SMR WinUtil no instala ni configura todos los componentes de JARVIS. Hay que completar los pasos de preparación de esta guía antes de usarlo.
-
-> **Capturas pendientes:** se indican en cada sección. Cuando estén disponibles, se pueden guardar en `capturas/` y sustituir cada aviso por la imagen correspondiente.
+> **Importante:** JARVIS y el chat local de código se ejecutan en tu equipo. `127.0.0.1` significa “este equipo”; no es una página pública alojada en Internet.
 
 ## JARVISBuild
 
-JARVIS es el asistente local de la pestaña **IA Local**. Necesita Ollama, un modelo y el servidor de OpenJarvis.
+JARVIS combina el chat de SMR WinUtil, el servidor local de OpenJarvis y modelos de Ollama.
 
-### Preparar JARVIS
+### Instalar y preparar
 
-1. Abre la pestaña **IA Local**.
-2. En la lista **Modelos ligeros**, deja marcado el modelo que quieras usar. La selección inicial es `qwen2.5:0.5b`; los tamaños indicados en la lista sirven para elegir según el espacio disponible.
-3. Pulsa **Instalar JARVISBuild** y espera a que termine. La aplicación instala Ollama si hace falta, prepara OpenJarvis y descarga el primer modelo seleccionado. Hasta que este proceso termine correctamente, JARVIS no estará listo para conversar.
-   - La versión descargada de SMR WinUtil necesita Python 3 instalado en el equipo para instalar el servidor de OpenJarvis.
-   - Hace falta conexión a Internet y espacio libre para las descargas; el tiempo depende del modelo y de la conexión.
-   - Si Ollama ya está instalada, no hace falta pulsar **Instalar Ollama** otra vez.
-4. Cuando la configuración termina, se abre el chat web local. También puedes pulsar **Abrir chat web** para volver a abrirlo.
+1. Abre SMR WinUtil y entra en **IA Local**.
+2. Selecciona un modelo ligero. `qwen2.5:0.5b` es el modelo inicial; los modelos más grandes suelen necesitar más memoria y espacio.
+3. Pulsa **Instalar JARVISBuild** y espera a que termine. La preparación instala Ollama si hace falta, configura el servidor de OpenJarvis y descarga el primer modelo. JARVIS aún no está listo hasta que finalice.
+4. Si Windows pide instalar Python, completa esa instalación y vuelve a pulsar **Instalar JARVISBuild**.
+5. Pulsa **Abrir chat web** para abrir JARVIS. El indicador superior muestra si el motor local está conectado y qué modelo está activo.
 
-> **Captura pendiente:** pestaña IA Local con los botones, la selección de modelos y el panel de chat. Archivo sugerido: `capturas/jarvis-panel.png`.
+La aplicación instala Ollama automáticamente. Si prefieres comprobarla o prepararla desde PowerShell, usa:
 
-### Conversar y descargar modelos
+```powershell
+winget install --id Ollama.Ollama -e
+ollama --version
+ollama pull qwen2.5:0.5b
+ollama list
+```
 
-- En el chat de la aplicación, selecciona un modelo en el desplegable, escribe el mensaje y pulsa **Enviar**.
-- Pulsa **Nueva conversación** para empezar otro chat.
-- Para descargar modelos adicionales, marca los que quieras en **Modelos ligeros** y pulsa **Descargar seleccionados**. Las descargas pueden ser grandes y tardar, según la conexión y el equipo.
-- **Iniciar motor** inicia el servidor local de OpenJarvis cuando no está activo.
-- El chat web se sirve localmente en el equipo. Si usas la función de voz, el navegador puede solicitar permiso para el micrófono; el reconocimiento de voz puede depender de los servicios del navegador.
+Si `ollama` no se reconoce después de instalarla, cierra y vuelve a abrir PowerShell. No es necesario instalar Ollama de nuevo si ya funciona.
 
-> **Captura pendiente:** conversación de ejemplo en el chat web de JARVIS, sin datos personales. Archivo sugerido: `capturas/jarvis-chat.png`.
+![Pantalla principal de JARVIS con el historial, chat y panel Obsidian](assets/jarvis-home.png)
+
+### Conversaciones, ajustes y memoria
+
+- Escribe en el cuadro inferior y pulsa **Enviar**. Usa **Nueva sesión** para empezar otra conversación y selecciona una conversación del panel izquierdo para recuperarla. Los chats se guardan automáticamente en este equipo.
+- El selector superior cambia el modelo activo. Los modelos adicionales se descargan desde **Configuración** o desde la lista de modelos de **IA Local**.
+- Pulsa **⚙ Configuración** para cambiar idioma, voz, lectura automática y ruta de la bóveda Obsidian. Las preferencias se guardan localmente.
+- Activa **Memoria Obsidian** en el cuadro de mensaje para que JARVIS busque notas relevantes de la bóveda y las use como contexto. Con el interruptor apagado, no se añaden notas al contexto.
+- Pulsa **Guardar en memoria (Obsidian)** en una respuesta para crear una nota. **Archivar sesión en Obsidian** resume la conversación en `Sesiones`.
+- La ruta inicial de la bóveda es `.\obsidian_memory`. También puedes indicar una bóveda existente. Se crean las carpetas `Notas_JARVIS` y `Sesiones`; puedes abrir esa carpeta como bóveda desde Obsidian.
+
+![Configuración de idioma, voz y ruta de la bóveda Obsidian](assets/jarvis-settings.png)
+
+El historial y las preferencias de JARVIS se conservan en este equipo. Las notas guardadas son archivos Markdown locales que puedes consultar desde Obsidian o desde el Explorador.
 
 ## Claude Code con Ollama
 
-La pestaña **Claude Code** conecta el cliente oficial Claude Code con el modelo local `qwen2.5-coder:1.5b`. El cliente Claude Code es externo y se instala aparte; SMR WinUtil no lo incluye.
+La pestaña **Claude Code** usa dos componentes diferentes: el cliente de terminal **Claude Code**, que se instala aparte, y Ollama con el modelo local `qwen2.5-coder:1.5b`. El chat web de código incluido en SMR WinUtil es una interfaz local independiente; no es la web oficial de Anthropic.
 
-### Preparar los requisitos
+### 1. Instalar el cliente Claude Code en PowerShell
 
-1. Instala el cliente Claude Code desde su [guía oficial](https://code.claude.com/docs/en/overview).
-2. Abre la pestaña **Claude Code** y pulsa **Comprobar requisitos**.
-3. Si Ollama no está instalada, pulsa **Instalar Ollama** y espera a que termine. Si ya está instalada o ejecutándose, no vuelvas a instalarla.
-4. Pulsa **Descargar modelo de código** para descargar `qwen2.5-coder:1.5b`.
-5. Vuelve a pulsar **Comprobar requisitos**. El cliente, Ollama y el modelo deben aparecer disponibles para habilitar el chat web.
+Abre PowerShell normal (no hace falta ejecutarlo como administrador) y ejecuta el instalador oficial recomendado:
 
-> **Captura pendiente:** pestaña Claude Code con los tres requisitos y sus estados. Archivo sugerido: `capturas/claude-requisitos.png`.
+```powershell
+irm https://claude.ai/install.ps1 | iex
+```
 
-### Abrir Claude Code o el chat web
+Al terminar, cierra y abre una ventana nueva de PowerShell y comprueba la instalación:
 
-- **Iniciar Claude Code con Ollama** abre el cliente en una terminal propia. Antes de continuar, SMR WinUtil muestra una confirmación: Claude Code puede leer y editar archivos y ejecutar herramientas. Revisa los permisos que solicite antes de aprobarlos.
-- **Abrir interfaz web de chat** abre el chat local en el navegador cuando los requisitos están listos. Es una interfaz distinta del cliente Claude Code.
-- El lanzador de Claude Code usa la carpeta de SMR WinUtil como directorio de trabajo; esta versión no permite elegir otra carpeta desde la interfaz.
+```powershell
+claude --version
+claude doctor
+```
 
-> **Captura pendiente:** confirmación de seguridad antes de iniciar Claude Code. Archivo sugerido: `capturas/claude-confirmacion.png`.
+Como alternativa, puedes instalarlo con WinGet:
 
-> **Captura pendiente:** terminal del cliente Claude Code ya iniciado, sin conversaciones ni rutas personales visibles. Archivo sugerido: `capturas/claude-terminal.png`.
+```powershell
+winget install Anthropic.ClaudeCode
+```
+
+WinGet no actualiza Claude Code automáticamente. Para buscar actualizaciones, ejecuta `winget upgrade Anthropic.ClaudeCode`. Git for Windows es opcional, pero se recomienda para disponer de Bash.
+
+### 2. Preparar Ollama y el modelo local
+
+En SMR WinUtil, abre **Claude Code**:
+
+1. Pulsa **Instalar Ollama** si aún no la tienes.
+2. Pulsa **Descargar modelo de código** y espera a que finalice.
+3. Pulsa **Comprobar requisitos**. Deben estar disponibles Claude Code, Ollama y `qwen2.5-coder:1.5b`.
+
+También puedes preparar Ollama desde PowerShell si ya está instalada:
+
+```powershell
+ollama --version
+ollama pull qwen2.5-coder:1.5b
+ollama list
+```
+
+### 3. Iniciar y usar
+
+- Pulsa **Iniciar Claude Code con Ollama** para abrir el cliente en otra terminal. Lee la confirmación de permisos antes de continuar: Claude Code puede leer y editar archivos y ejecutar comandos.
+- Para probar la conexión desde PowerShell, sitúate en la carpeta de proyecto deseada y ejecuta:
+
+```powershell
+ollama launch claude --model qwen2.5-coder:1.5b
+```
+
+Este comando conecta Claude Code con Ollama local; no es lo mismo que ejecutar `claude` sin configurar un proveedor. La primera ejecución puede pedir confirmaciones del cliente. No pegues claves API para usar el modelo local.
+- **Abrir interfaz web de chat** abre el chat local de código cuando los tres requisitos están listos. Sus conversaciones y recuerdos se guardan por separado de JARVIS.
+
+![Interfaz local de chat de código con Ollama](assets/claude-chat.png)
+
+Los pasos y comandos de instalación corresponden a Claude Code oficial y Ollama. Consulta también la [guía oficial de instalación de Claude Code](https://code.claude.com/docs/en/setup) y la [guía de Ollama para Claude Code](https://docs.ollama.com/integrations/claude-code) si cambian los requisitos.
+
+## Direcciones locales y privacidad
+
+- JARVIS web: `http://127.0.0.1:8765`
+- API local de OpenJarvis: `http://127.0.0.1:8000`
+- Ollama: `http://127.0.0.1:11434`
+
+Estos servicios están pensados para usarse en el mismo equipo. No expongas esos puertos a Internet. El historial, los ajustes y los recuerdos locales permanecen en el equipo; las funciones de reconocimiento de voz pueden depender del navegador.
 
 ## Problemas frecuentes
 
-- **Ollama no está instalada:** instálala desde el botón de la pestaña correspondiente y vuelve a comprobar los requisitos.
-- **Ollama está instalada, pero no responde:** pulsa **Iniciar motor** en IA Local o cierra y vuelve a abrir SMR WinUtil.
-- **Winget muestra `0x80070020`:** Windows no pudo acceder a un archivo porque otro proceso lo está usando. Cierra Ollama y otros instaladores; si sigue fallando, reinicia Windows y vuelve a intentarlo una sola vez. El aviso sobre licencias de paquetes de terceros es informativo y no es el error.
-- **No aparece el modelo de código:** pulsa **Descargar modelo de código** y espera a que termine antes de iniciar Claude Code.
-- **No se encuentra Claude Code:** instálalo desde la guía oficial y vuelve a pulsar **Comprobar requisitos**.
-
-## Privacidad y permisos
-
-Los modelos se descargan y ejecutan mediante Ollama en el equipo. JARVIS usa el servidor local de OpenJarvis; las funciones de voz dependen del navegador. Antes de usar Claude Code, revisa los permisos para acceder a archivos y ejecutar herramientas.
+- **El chat aparece deshabilitado o no hay modelos:** termina primero la instalación y descarga al menos un modelo. Después pulsa **Actualizar modelos** o **Comprobar requisitos**.
+- **Ollama no responde:** comprueba `ollama list`; reinicia SMR WinUtil o inicia el motor desde la pestaña correspondiente.
+- **PowerShell no encuentra `claude` u `ollama`:** abre una ventana nueva de PowerShell tras instalar. Comprueba con `claude --version` u `ollama --version`.
+- **Claude Code no se encuentra en SMR WinUtil:** completa su instalación oficial y vuelve a pulsar **Comprobar requisitos**.
+- **Winget muestra `0x80070020`:** Windows no pudo acceder a un archivo que otro proceso está usando. Cierra Ollama y otros instaladores; si sigue fallando, reinicia Windows y prueba una vez más.
+- **La bóveda no muestra notas:** verifica la ruta en **Configuración**, activa **Memoria Obsidian** y pulsa **Actualizar notas**.
