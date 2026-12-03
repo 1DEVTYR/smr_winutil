@@ -282,6 +282,18 @@ def ensure_web_ollama_service():
         raise RuntimeError("Ollama no respondió en http://127.0.0.1:11434.")
 
 
+def list_installed_ollama_models():
+    ensure_web_ollama_service()
+    response = ollama_request("/api/tags")
+    return [
+        {"name": model["name"]}
+        for model in response.get("models", [])
+        if isinstance(model, dict)
+        and isinstance(model.get("name"), str)
+        and model["name"].strip()
+    ]
+
+
 def install_ollama_and_start():
     executable = find_ollama_executable()
     if not executable:
@@ -485,13 +497,7 @@ class LocalWebHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/models":
             try:
-                ensure_openjarvis_service()
-                response = openjarvis_request("/v1/models")
-                models = [
-                    {"name": item["id"]}
-                    for item in response.get("data", [])
-                    if isinstance(item.get("id"), str) and item["id"]
-                ]
+                models = list_installed_ollama_models()
                 body = json.dumps({"models": models}, ensure_ascii=False).encode("utf-8")
                 self.send_response(200)
             except Exception as exc:
@@ -1502,7 +1508,7 @@ $('#languageStatus').textContent='LANG: '+languageSelect.value;setLanguagePrompt
 async function loadModels(){if(modelController)modelController.abort();
 const requestId=++modelRequestId,controller=new AbortController();modelController=controller;
 try{const r=await fetch('/api/models',{signal:controller.signal});if(!r.ok)throw Error((await r.json()).error||'Motor no disponible');
-const data=await r.json();if(requestId!==modelRequestId)return;
+const data=await r.json();if(requestId!==modelRequestId)return false;
 const old=appSettings.model||modelSelect.value;modelSelect.replaceChildren();
 (data.models||[]).forEach(item=>modelSelect.add(new Option(item.name,item.name)));
 if([...modelSelect.options].some(o=>o.value===old))modelSelect.value=old;
@@ -1515,8 +1521,9 @@ if(modelsReady&&settingsReady&&appSettings.model!==modelSelect.value)saveSetting
 $('#voiceStatus').textContent=recognitionRequested?'MIC: ESCUCHANDO':
 ($('#mic').dataset.allowed==='yes'?'MIC: PERMITIDO':'MIC: DESACTIVADO');
 if(modelsReady)event('Modelos locales detectados: '+modelSelect.options.length,'ok');
-}catch(e){if(e.name==='AbortError'||requestId!==modelRequestId)return;
-modelsReady=false;refreshSendState();status('MOTOR OFFLINE');event(e.message,'warn')}
+return true;
+}catch(e){if(e.name==='AbortError'||requestId!==modelRequestId)return false;
+modelsReady=false;refreshSendState();status('MOTOR OFFLINE');event(e.message,'warn');return false}
 finally{if(requestId===modelRequestId)modelController=null}}
 async function loadSystem(){if(systemController)systemController.abort();
 const requestId=++systemRequestId,controller=new AbortController();systemController=controller;
@@ -1533,8 +1540,12 @@ function pollPull(){clearInterval(pollTimer);pollTimer=setInterval(async()=>{try
 const d=await r.json();if(d.running){$('#downloadStatus').textContent=d.model+' · '+d.message;setOrb('thinking');return}
 clearInterval(pollTimer);pollTimer=null;setOrb('');$('#downloadButton').disabled=false;
 $('#downloadStatus').textContent=d.message||'Descarga finalizada.';
-if(d.success){event('Modelo listo: '+d.model,'ok');await loadModels();modelSelect.value=d.model;modelsReady=true;
-refreshSendState();setLanguagePrompt();$('#downloadStatus').textContent=d.model+' descargado. Ya puedes hablar con JARVIS.'}
+if(d.success){const refreshed=await loadModels();
+if(refreshed&&[...modelSelect.options].some(o=>o.value===d.model)){modelSelect.value=d.model;modelsReady=!!modelSelect.value;
+refreshSendState();setLanguagePrompt();saveSettings({model:d.model});event('Modelo listo: '+d.model,'ok');
+$('#downloadStatus').textContent=d.model+' descargado y disponible en JARVIS.'}
+else{$('#downloadStatus').textContent=d.model+' se descargó en Ollama, pero no aparece en la lista de JARVIS. Pulsa ↻ para actualizar.';
+event('Ollama descargó '+d.model+', pero JARVIS no lo recibió en su lista de modelos.','warn')}}
 else if(d.success===false)event('Error descargando modelo: '+d.message,'warn');
 }catch(e){clearInterval(pollTimer);pollTimer=null;$('#downloadButton').disabled=false;setOrb('');event('No se pudo consultar la descarga: '+e.message,'warn')}} ,1500)}
 $('#downloadModel').addEventListener('change',()=>{$('#modelSize').textContent=$('#downloadModel').selectedOptions[0]?.textContent||''});
