@@ -1,6 +1,5 @@
 """Panel independiente para Claude Code local."""
 
-import shutil
 import subprocess
 import urllib.error
 import webbrowser
@@ -16,6 +15,7 @@ from .tab_ai import (
     ensure_web_ollama_service,
     find_claude_code_executable,
     find_ollama_executable,
+    install_ollama_and_start,
     ollama_request,
     start_local_claude_code,
 )
@@ -200,7 +200,7 @@ class ClaudeCodeTab(BaseTab):
         if self._busy:
             return
         self._set_busy(True)
-        self._message.configure(text="Instalando Ollama mediante winget…")
+        self._message.configure(text="Comprobando, instalando y arrancando Ollama…")
         self.app.tasks.run_bg(
             self._install_ollama_worker,
             on_done=self._on_ollama_installed,
@@ -210,59 +210,12 @@ class ClaudeCodeTab(BaseTab):
 
     @staticmethod
     def _install_ollama_worker():
-        if find_ollama_executable():
-            return None
-        try:
-            ollama_request("/api/tags", timeout=2)
-        except (urllib.error.URLError, TimeoutError, OSError):
-            pass
-        else:
-            return None
+        return install_ollama_and_start()
 
-        winget = shutil.which("winget")
-        if not winget:
-            raise RuntimeError("No se encontró winget para instalar Ollama.")
-        result = subprocess.run(
-            [
-                winget, "install", "--id", "Ollama.Ollama", "-e", "--silent",
-                "--accept-package-agreements", "--accept-source-agreements",
-            ],
-            capture_output=True, text=True, timeout=600,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        )
-        if result.returncode != 0:
-            details = (result.stderr or result.stdout).strip()
-            if (
-                result.returncode & 0xFFFFFFFF == 0x80070020
-                or "0x80070020" in details.lower()
-            ):
-                raise RuntimeError(
-                    "Winget no pudo instalar Ollama porque un archivo está en uso. "
-                    "Cierra Ollama y otros instaladores; si sigue fallando, reinicia "
-                    "Windows y vuelve a intentarlo."
-                    + (f"\n\n{details}" if details else "")
-                )
-            raise RuntimeError(details or f"winget terminó con código {result.returncode}.")
-        if not find_ollama_executable():
-            raise RuntimeError(
-                "winget terminó, pero no se encontró ollama.exe. Reinicia la aplicación."
-            )
-        return result
-
-    def _on_ollama_installed(self, result):
+    def _on_ollama_installed(self, _executable):
         self._set_busy(False)
-        if result is None:
-            self._message.configure(
-                text="Ollama ya está instalada o en ejecución; no se volvió a instalar."
-            )
-            self.app.log(
-                "Ollama ya está instalada o en ejecución; se omitió winget.", "info"
-            )
-            self.refresh_status()
-            return
-        self.app.log(
-            f"Ollama instalado mediante winget (código {result.returncode}).", "ok"
-        )
+        self._message.configure(text="Ollama está instalada y responde.")
+        self.app.log("Ollama está instalada y responde.", "ok")
         self.refresh_status()
 
     def download_model(self):

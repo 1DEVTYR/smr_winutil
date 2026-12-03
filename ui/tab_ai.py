@@ -117,6 +117,16 @@ def find_ollama_executable():
     return next((path for path in candidates if path and os.path.isfile(path)), "")
 
 
+def find_winget_executable():
+    executable = shutil.which("winget")
+    if executable:
+        return executable
+    candidate = os.path.join(
+        os.environ.get("LOCALAPPDATA", ""), "Microsoft", "WindowsApps", "winget.exe",
+    )
+    return candidate if os.path.isfile(candidate) else ""
+
+
 def find_openjarvis_executable():
     executable = shutil.which("jarvis")
     if executable:
@@ -270,6 +280,70 @@ def ensure_web_ollama_service():
             except (urllib.error.URLError, TimeoutError, OSError):
                 threading.Event().wait(1)
         raise RuntimeError("Ollama no respondió en http://127.0.0.1:11434.")
+
+
+def install_ollama_and_start():
+    executable = find_ollama_executable()
+    if not executable:
+        try:
+            ollama_request("/api/tags", timeout=2)
+        except (urllib.error.URLError, TimeoutError, OSError):
+            pass
+        else:
+            raise RuntimeError(
+                "Ollama responde, pero no se encontró ollama.exe. "
+                "Reinstala Ollama desde https://ollama.com/download."
+            )
+
+        winget = find_winget_executable()
+        if not winget:
+            raise RuntimeError(
+                "WinGet no está disponible. Instala App Installer desde Microsoft Store "
+                "o instala Ollama desde https://ollama.com/download."
+            )
+        try:
+            result = subprocess.run(
+                [
+                    winget, "install", "--id", "Ollama.Ollama", "-e", "--silent",
+                    "--accept-package-agreements", "--accept-source-agreements",
+                ],
+                capture_output=True, text=True, errors="replace", timeout=600,
+                stdin=subprocess.DEVNULL,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError(
+                "WinGet tardó demasiado instalando Ollama. Reintenta o instala desde "
+                "https://ollama.com/download."
+            ) from exc
+        except OSError as exc:
+            raise RuntimeError(f"No se pudo iniciar WinGet: {exc}") from exc
+
+        executable = find_ollama_executable()
+        if not executable:
+            details = (result.stderr or result.stdout or "").strip()
+            if (
+                result.returncode & 0xFFFFFFFF == 0x80070020
+                or "0x80070020" in details.lower()
+            ):
+                raise RuntimeError(
+                    "WinGet no pudo instalar Ollama porque un archivo está en uso. "
+                    "Cierra Ollama y otros instaladores; si sigue fallando, reinicia "
+                    "Windows y vuelve a intentarlo."
+                    + (f"\n\n{details}" if details else "")
+                )
+            if result.returncode != 0:
+                raise RuntimeError(
+                    details or f"WinGet terminó con código {result.returncode}."
+                )
+            raise RuntimeError(
+                "WinGet terminó, pero no se encontró ollama.exe. "
+                "Reinicia SMR WinUtil o instala Ollama desde "
+                "https://ollama.com/download."
+            )
+
+    ensure_web_ollama_service()
+    return executable
 
 
 def ensure_openjarvis_service():
@@ -1746,11 +1820,12 @@ class AILocalTab(BaseTab):
             raise RuntimeError(f"No se pudo ejecutar {args[0]}: {exc}") from exc
 
     def _install_ollama(self):
+        if self._busy:
+            return
+        self._busy = True
+        self._append_chat("JARVISBuild", "Comprobando, instalando y arrancando Ollama…")
         self.app.tasks.run_bg(
-            lambda: self._run([
-                "winget", "install", "--id", "Ollama.Ollama", "-e", "--silent",
-                "--accept-package-agreements", "--accept-source-agreements",
-            ], timeout=300),
+            install_ollama_and_start,
             on_done=self._on_ollama_installed,
             on_error=self._on_worker_error,
             name="install-ollama",
@@ -1771,17 +1846,12 @@ class AILocalTab(BaseTab):
             name="update-ollama",
         )
 
-    def _on_ollama_installed(self, result):
-        if self._find_ollama():
-            self._append_chat("JARVISBuild", "Ollama está instalado. Ya puedes configurar el asistente.")
-        elif result.returncode == 0:
-            self._append_chat(
-                "JARVISBuild",
-                "winget terminó la instalación, pero ollama.exe no está en la ruta habitual. "
-                "Cierra y vuelve a abrir la aplicación.",
-            )
-        else:
-            self._append_chat("JARVISBuild", f"No se pudo instalar Ollama (código {result.returncode}).")
+    def _on_ollama_installed(self, _executable):
+        self._busy = False
+        self._append_chat(
+            "JARVISBuild",
+            "Ollama está instalada y responde. Ya puedes configurar el asistente.",
+        )
 
     def _find_ollama(self):
         return find_ollama_executable()
@@ -1801,22 +1871,9 @@ class AILocalTab(BaseTab):
         )
 
     def _install_jarvis_worker(self, model):
-        ollama = self._find_ollama()
-        if not ollama:
+        if not self._find_ollama():
             self.app.log("Instalando el motor local Ollama con winget...", "info")
-            result = self._run([
-                "winget", "install", "--id", "Ollama.Ollama", "-e", "--silent",
-                "--accept-package-agreements", "--accept-source-agreements",
-            ], timeout=600)
-            ollama = self._find_ollama()
-            if not ollama:
-                details = (result.stdout or result.stderr).strip()
-                raise RuntimeError(
-                    "Winget terminó, pero no se encontró ollama.exe. "
-                    + (details or "Reinicia la aplicación después de instalar Ollama.")
-                )
-
-        self._ensure_ollama_server(ollama)
+        ollama = install_ollama_and_start()
         if not find_openjarvis_executable():
             if getattr(sys, "frozen", False):
                 launcher = shutil.which("py")
