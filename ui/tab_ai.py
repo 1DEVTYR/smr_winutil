@@ -1887,8 +1887,6 @@ class AILocalTab(BaseTab):
         )
 
     def _install_jarvis_worker(self, model):
-        if not self._find_ollama():
-            self.app.log("Instalando el motor local Ollama con winget...", "info")
         ollama = install_ollama_and_start()
         if not find_openjarvis_executable():
             if getattr(sys, "frozen", False):
