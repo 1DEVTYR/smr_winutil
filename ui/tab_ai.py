@@ -59,8 +59,6 @@ MODELS = (
     ("DeepSeek-R1 1.5B", "deepseek-r1:1.5b", "Razonamiento · 1-2 GB"),
 )
 OPENJARVIS_REPO_URL = "https://github.com/open-jarvis/OpenJarvis"
-OPENJARVIS_RELEASE_URL = "https://github.com/open-jarvis/OpenJarvis/releases/latest"
-OPENJARVIS_INSTALL_URL = "https://open-jarvis.github.io/OpenJarvis/getting-started/install/"
 CLAUDE_CODE_INSTALL_URL = "https://code.claude.com/docs/en/overview"
 CLAUDE_CODE_MODEL = "qwen2.5-coder:1.5b"
 OPENJARVIS_API = "http://127.0.0.1:8000"
@@ -128,6 +126,10 @@ def find_winget_executable():
 
 
 def find_openjarvis_executable():
+    if getattr(sys, "frozen", False):
+        candidate = os.path.join(os.path.dirname(sys.executable), "jarvis.exe")
+        if os.path.isfile(candidate):
+            return candidate
     executable = shutil.which("jarvis")
     if executable:
         return executable
@@ -1759,17 +1761,6 @@ class AILocalTab(BaseTab):
             controls, text="Actualizar Ollama",
             fg_color=COLORS["bg_card_hover"], command=self._update_ollama,
         ).pack(side="left", padx=8)
-        ctk.CTkButton(
-            controls, text="Guía OpenJarvis",
-            fg_color=COLORS["bg_card_hover"],
-            command=lambda: webbrowser.open(OPENJARVIS_INSTALL_URL),
-        ).pack(side="left", padx=8)
-        ctk.CTkButton(
-            controls, text="Descargas OpenJarvis",
-            fg_color=COLORS["bg_card_hover"],
-            command=lambda: webbrowser.open(OPENJARVIS_RELEASE_URL),
-        ).pack(side="left")
-
         left = ctk.CTkScrollableFrame(self, fg_color=COLORS["bg_card"], corner_radius=10)
         left.grid(row=2, column=0, sticky="nsew", padx=(0, 6), pady=(10, 0))
         ctk.CTkLabel(
@@ -1819,9 +1810,9 @@ class AILocalTab(BaseTab):
 
         self._append_chat(
             "JARVISBuild",
-            "JARVIS no queda listo al instalar SMR WinUtil. Pulsa Instalar JARVISBuild "
-            "para configurar Ollama, preparar OpenJarvis y descargar el modelo elegido. "
-            "Necesitas Internet y Python 3; la primera configuración puede tardar.",
+            "OpenJarvis viene incluido con SMR WinUtil. Pulsa Instalar JARVISBuild "
+            "para preparar Ollama y descargar el modelo elegido. "
+            "La primera descarga puede tardar.",
         )
 
     def _run(self, args, timeout=30):
@@ -1890,25 +1881,15 @@ class AILocalTab(BaseTab):
         ollama = install_ollama_and_start()
         if not find_openjarvis_executable():
             if getattr(sys, "frozen", False):
-                launcher = shutil.which("py")
-                if launcher:
-                    python_command = [launcher, "-3"]
-                else:
-                    python = shutil.which("python")
-                    python_command = [python] if python else []
-            else:
-                python_command = [sys.executable]
-            if not python_command:
                 raise RuntimeError(
-                    "Para instalar el servidor oficial OpenJarvis hace falta Python 3. "
-                    "Instala Python y vuelve a pulsar Instalar JARVISBuild."
+                    "No se encontró el motor OpenJarvis incluido. Extrae de nuevo el ZIP "
+                    "completo de SMR WinUtil y conserva jarvis.exe junto a la aplicación."
                 )
             self.app.log("Instalando el servidor REST oficial de OpenJarvis...", "info")
-            pip_args = python_command + ["-m", "pip", "install"]
-            if getattr(sys, "frozen", False):
-                pip_args.append("--user")
-            pip_args.append("openjarvis[server]")
-            result = self._run(pip_args, timeout=900)
+            result = self._run(
+                [sys.executable, "-m", "pip", "install", "openjarvis[server]==1.0.4"],
+                timeout=900,
+            )
             if result.returncode != 0:
                 details = (result.stderr or result.stdout).strip()
                 raise RuntimeError(
@@ -1958,7 +1939,10 @@ class AILocalTab(BaseTab):
         self._model_select.set(model)
         self._append_chat("JARVISBuild", f"Listo. {model} se descargó y el motor está activo.")
         self.app.log(f"JARVISBuild configurado con {model}.", "ok")
-        self._open_web_ui()
+        self._append_chat(
+            "JARVISBuild",
+            "Cuando quieras abrir el chat en tu navegador, pulsa «Abrir chat web».",
+        )
 
     def _new_conversation(self):
         self._messages = self._messages[:1]

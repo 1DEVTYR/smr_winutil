@@ -10,11 +10,11 @@ JARVIS combina el chat de SMR WinUtil, el servidor local de OpenJarvis y modelos
 
 ### Instalar y preparar
 
-1. Abre SMR WinUtil y entra en **IA Local**.
-2. Selecciona un modelo ligero. `qwen2.5:0.5b` es el modelo inicial; los modelos más grandes suelen necesitar más memoria y espacio.
-3. Pulsa **Instalar JARVISBuild** y espera a que termine. La preparación instala Ollama si hace falta, configura el servidor de OpenJarvis y descarga el primer modelo. JARVIS aún no está listo hasta que finalice.
-4. Si Windows pide instalar Python, completa esa instalación y vuelve a pulsar **Instalar JARVISBuild**.
-5. Pulsa **Abrir chat web** para abrir JARVIS. El indicador superior muestra si el motor local está conectado y qué modelo está activo.
+1. Extrae el ZIP completo y deja `jarvis.exe` en la misma carpeta que `SMR_WinUtil_v0.2.5.exe`; OpenJarvis ya viene incluido y no requiere instalar Python.
+2. Abre SMR WinUtil y entra en **IA Local**.
+3. Selecciona un modelo ligero. `qwen2.5:0.5b` es el modelo inicial; los modelos más grandes suelen necesitar más memoria y espacio.
+4. Pulsa **Instalar JARVISBuild** y espera a que termine. La preparación instala Ollama si hace falta y descarga el primer modelo. JARVIS estará listo cuando el proceso termine.
+5. El navegador no se abre automáticamente. Pulsa **Abrir chat web** cuando quieras abrir la interfaz local; el indicador superior muestra el motor y el modelo activo.
 
 La aplicación instala Ollama automáticamente. Si prefieres comprobarla o prepararla desde PowerShell, usa:
 

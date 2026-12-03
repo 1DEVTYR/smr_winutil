@@ -39,7 +39,7 @@ La aplicación es portable: este método extrae los archivos, pero no crea una e
 
 La interfaz web de JARVIS viene dentro de SMR WinUtil y se abre en el propio equipo (`127.0.0.1`); no es un sitio web público independiente. Para recibir una interfaz actualizada, descarga la versión más reciente del ZIP de arriba y vuelve a abrir la aplicación.
 
-> **Importante:** instalar SMR WinUtil no deja JARVIS listo para usar. En **IA Local**, pulsa **Instalar JARVISBuild** y espera a que se configure Ollama/OpenJarvis y se descargue el modelo. Hace falta Internet; la versión descargada también requiere Python 3 instalado. Esta preparación inicial puede tardar.
+> **Importante:** extrae el ZIP completo y conserva `jarvis.exe` junto a `SMR_WinUtil_v0.2.5.exe`. OpenJarvis ya viene incluido, sin necesitar Python. En **IA Local**, pulsa **Instalar JARVISBuild** para instalar Ollama si hace falta y descargar el modelo; esta preparación inicial necesita Internet y puede tardar. Al terminar, JARVIS no abrirá el navegador automáticamente: pulsa **Abrir chat web** cuando quieras.
 
 Las funciones de inteligencia artificial son opcionales. Algunas funciones de voz dependen de los servicios disponibles en el navegador.
 

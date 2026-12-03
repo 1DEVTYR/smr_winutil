@@ -5,12 +5,58 @@ import unittest
 from http.server import ThreadingHTTPServer
 from urllib.error import URLError
 from urllib.request import urlopen
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from ui.tab_ai import LocalWebHandler, ensure_openjarvis_service
+from ui.tab_ai import (
+    AILocalTab,
+    LocalWebHandler,
+    ensure_openjarvis_service,
+    find_openjarvis_executable,
+)
 
 
 class OpenJarvisModelDiscoveryTests(unittest.TestCase):
+    def test_frozen_app_uses_the_bundled_openjarvis_executable(self):
+        executable = r"C:\SMR\jarvis.exe"
+        with patch("ui.tab_ai.sys.frozen", True, create=True), patch(
+            "ui.tab_ai.sys.executable",
+            r"C:\SMR\SMR_WinUtil_v0.2.5.exe",
+        ), patch("ui.tab_ai.os.path.isfile", return_value=True), patch(
+            "ui.tab_ai.shutil.which",
+        ) as which:
+            self.assertEqual(find_openjarvis_executable(), executable)
+        which.assert_not_called()
+
+    def test_install_completion_does_not_open_browser_automatically(self):
+        tab = object.__new__(AILocalTab)
+        tab._model_select = Mock()
+        tab._append_chat = Mock()
+        tab._open_web_ui = Mock()
+        tab.app = SimpleNamespace(log=Mock())
+
+        tab._on_jarvis_installed("qwen2.5:0.5b")
+
+        tab._model_select.set.assert_called_once_with("qwen2.5:0.5b")
+        tab._open_web_ui.assert_not_called()
+        tab._append_chat.assert_any_call(
+            "JARVISBuild",
+            "Cuando quieras abrir el chat en tu navegador, pulsa «Abrir chat web».",
+        )
+
+    def test_frozen_install_fails_actionably_if_bundled_engine_is_missing(self):
+        tab = object.__new__(AILocalTab)
+        with patch("ui.tab_ai.sys.frozen", True, create=True), patch(
+            "ui.tab_ai.install_ollama_and_start",
+            return_value=r"C:\Ollama\ollama.exe",
+        ), patch(
+            "ui.tab_ai.find_openjarvis_executable",
+            return_value="",
+        ), patch.object(tab, "_run") as run:
+            with self.assertRaisesRegex(RuntimeError, "Extrae de nuevo el ZIP"):
+                tab._install_jarvis_worker("qwen2.5:0.5b")
+        run.assert_not_called()
+
     def test_models_endpoint_lists_installed_ollama_models_directly(self):
         tags = {
             "models": [
