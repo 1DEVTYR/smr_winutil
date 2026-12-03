@@ -372,7 +372,7 @@ def ensure_openjarvis_service():
         except (urllib.error.URLError, TimeoutError, OSError):
             pass
 
-        executable = shutil.which("jarvis")
+        executable = find_openjarvis_executable()
         if not executable:
             raise RuntimeError(
                 "OpenJarvis no está instalado. Consulta la guía oficial de instalación."
@@ -1526,7 +1526,7 @@ if(modelsReady&&settingsReady&&appSettings.model!==modelSelect.value)saveSetting
 $('#voiceStatus').textContent=recognitionRequested?'MIC: ESCUCHANDO':
 ($('#mic').dataset.allowed==='yes'?'MIC: PERMITIDO':'MIC: DESACTIVADO');
 if(modelsReady)event('Modelos locales detectados: '+modelSelect.options.length,'ok');
-return true;
+return modelsReady;
 }catch(e){if(e.name==='AbortError'||requestId!==modelRequestId)return false;
 modelsReady=false;refreshSendState();status('MOTOR OFFLINE');event(e.message,'warn');return false}
 finally{if(requestId===modelRequestId)modelController=null}}
