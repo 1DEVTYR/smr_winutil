@@ -1,13 +1,14 @@
 """Panel independiente para Claude Code local."""
 
+import shutil
 import subprocess
 import urllib.error
 import webbrowser
-from tkinter import messagebox
+from tkinter import filedialog, messagebox
 
 import customtkinter as ctk
 
-from core.config import APP_NAME, COLORS
+from core.config import APP_DIR, APP_NAME, COLORS
 from .base_tab import BaseTab
 from .tab_ai import (
     CLAUDE_CODE_INSTALL_URL,
@@ -27,6 +28,7 @@ class ClaudeCodeTab(BaseTab):
         super().__init__(master, app)
         self._busy = False
         self._chat_ready = False
+        self._workspace = APP_DIR
         self.grid_columnconfigure(0, weight=1)
 
         header = self.make_header(
@@ -67,28 +69,93 @@ class ClaudeCodeTab(BaseTab):
             command=lambda: webbrowser.open(CLAUDE_CODE_INSTALL_URL),
         ).pack(side="left", padx=4)
 
+        workspace_controls = ctk.CTkFrame(self, fg_color="transparent")
+        workspace_controls.grid(row=3, column=0, sticky="ew", pady=(8, 0))
+        ctk.CTkButton(
+            workspace_controls, text="Elegir carpeta de trabajo",
+            fg_color=COLORS["bg_card_hover"], command=self._choose_workspace,
+        ).pack(side="left", padx=(0, 8))
+        ctk.CTkButton(
+            workspace_controls, text="Abrir en VS Code",
+            fg_color=COLORS["bg_card_hover"], command=self._open_vscode_workspace,
+        ).pack(side="left", padx=4)
+        ctk.CTkButton(
+            workspace_controls, text="Copiar comando para terminal VS Code",
+            fg_color=COLORS["bg_card_hover"], command=self._copy_vscode_command,
+        ).pack(side="left", padx=4)
+        self._workspace_label = ctk.CTkLabel(
+            self, text=f"Carpeta: {self._workspace}", anchor="w",
+            text_color=COLORS["text_dim"], wraplength=800,
+        )
+        self._workspace_label.grid(row=4, column=0, sticky="ew", pady=(4, 0))
+
         self._web_chat_button = ctk.CTkButton(
             self, text="Abrir interfaz web de chat", height=44,
             fg_color=COLORS["accent"], state="disabled",
             command=self.open_web_chat,
         )
-        self._web_chat_button.grid(row=3, column=0, sticky="ew", pady=(14, 8))
+        self._web_chat_button.grid(row=5, column=0, sticky="ew", pady=(10, 8))
         self._launch_button = ctk.CTkButton(
             self, text="Iniciar Claude Code con Ollama",
             height=44, fg_color=COLORS["accent_soft"],
             command=self.launch_claude_code,
         )
-        self._launch_button.grid(row=4, column=0, sticky="ew", pady=(0, 8))
+        self._launch_button.grid(row=6, column=0, sticky="ew", pady=(0, 8))
         self._message = ctk.CTkLabel(
             self,
             text=(
-                "Claude Code se abrirá en su propia terminal. Revisa sus permisos "
-                "antes de autorizar cambios o comandos."
+                "Abre la misma carpeta en VS Code y Claude Code. También puedes copiar "
+                "el comando local y ejecutarlo en la terminal integrada."
             ),
             anchor="w", justify="left", wraplength=800,
             text_color=COLORS["text_dim"],
         )
-        self._message.grid(row=5, column=0, sticky="ew")
+        self._message.grid(row=7, column=0, sticky="ew")
+
+    def _choose_workspace(self):
+        workspace = filedialog.askdirectory(
+            title="Selecciona la carpeta para Claude Code",
+            initialdir=self._workspace, mustexist=True,
+        )
+        if workspace:
+            self._workspace = workspace
+            self._workspace_label.configure(text=f"Carpeta: {workspace}")
+
+    def _open_vscode_workspace(self):
+        code = shutil.which("code")
+        if not code:
+            self._message.configure(
+                text="No se encontró el comando `code`. Instala VS Code y habilita su CLI."
+            )
+            webbrowser.open("https://code.visualstudio.com/download")
+            return
+        if not self.app.confirm(
+            "Abrir VS Code",
+            "VS Code y su terminal integrada heredarán los permisos de administrador de "
+            "SMR WinUtil. ¿Quieres abrir esta carpeta?",
+        ):
+            return
+        command = subprocess.list2cmdline([code, "--new-window", self._workspace])
+        try:
+            subprocess.Popen(
+                command, shell=True, cwd=self._workspace,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+        except OSError as exc:
+            self._message.configure(text=f"No se pudo abrir VS Code: {exc}")
+            self.app.log(f"Claude Code: no se pudo abrir VS Code: {exc}", "err")
+            return
+        self._message.configure(
+            text="Workspace abierto en VS Code. Usa su terminal integrada para iniciar Claude Code local."
+        )
+
+    def _copy_vscode_command(self):
+        command = f"ollama launch claude --model {CLAUDE_CODE_MODEL}"
+        self.clipboard_clear()
+        self.clipboard_append(command)
+        self._message.configure(
+            text="Comando copiado. Pégalo en la terminal integrada de VS Code dentro de la carpeta elegida."
+        )
 
     @staticmethod
     def _add_status(parent, row, label):
@@ -270,14 +337,15 @@ class ClaudeCodeTab(BaseTab):
         if not messagebox.askyesno(
             APP_NAME,
             "Claude Code podrá leer y editar archivos y ejecutar herramientas en esta carpeta. "
-            "Revisa cada solicitud de permiso antes de aprobarla. ¿Continuar?",
+            "El proceso heredará los permisos de administrador de SMR WinUtil. "
+            "Revisa cada solicitud antes de aprobarla. ¿Continuar?",
             parent=self,
         ):
             return
         self._set_busy(True)
         self._message.configure(text="Preparando Ollama y abriendo Claude Code…")
         self.app.tasks.run_bg(
-            start_local_claude_code,
+            lambda: start_local_claude_code(self._workspace),
             on_done=self._on_started,
             on_error=self._on_error,
             name="launch-claude-code",

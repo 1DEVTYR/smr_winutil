@@ -22,6 +22,7 @@ from .tab_maintenance import MaintenanceTab
 from .tab_network import NetworkTab
 from .tab_ai import AILocalTab
 from .tab_claude import ClaudeCodeTab
+from .tab_local_tools import LocalToolsTab
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
@@ -52,6 +53,7 @@ class App(ctk.CTk):
         ("hardware", "4   Hardware e Informe", HardwareTab),
         ("ai", "5   IA Local", AILocalTab),
         ("claude", "6   Claude Code", ClaudeCodeTab),
+        ("local-tools", "7   Agentes Locales", LocalToolsTab),
     )
 
     def __init__(self) -> None:

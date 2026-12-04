@@ -10,10 +10,10 @@ JARVIS combina el chat de SMR WinUtil, el servidor local de OpenJarvis y modelos
 
 ### Instalar y preparar
 
-1. Extrae el ZIP completo y deja `jarvis.exe` en la misma carpeta que `SMR_WinUtil_v0.2.5.exe`; OpenJarvis ya viene incluido y no requiere instalar Python.
+1. Extrae el ZIP completo y deja `jarvis.exe` en la misma carpeta que `SMR_WinUtil_v0.2.6.exe`; OpenJarvis ya viene incluido y no requiere instalar Python.
 2. Abre SMR WinUtil y entra en **IA Local**.
 3. Selecciona un modelo ligero. `qwen2.5:0.5b` es el modelo inicial; los modelos más grandes suelen necesitar más memoria y espacio.
-4. Pulsa **Instalar JARVISBuild** y espera a que termine. La preparación instala Ollama si hace falta y descarga el primer modelo. JARVIS estará listo cuando el proceso termine.
+4. Pulsa **Instalar JARVISBuild** y espera a que termine. La preparación instala Ollama si hace falta, descarga el primer modelo e inicia la API OpenJarvis en `127.0.0.1:8000`.
 5. El navegador no se abre automáticamente. Pulsa **Abrir chat web** cuando quieras abrir la interfaz local; el indicador superior muestra el motor y el modelo activo.
 
 La aplicación instala Ollama automáticamente. Si prefieres comprobarla o prepararla desde PowerShell, usa:
@@ -90,6 +90,7 @@ ollama list
 ### 3. Iniciar y usar
 
 - Pulsa **Iniciar Claude Code con Ollama** para abrir el cliente en otra terminal. Lee la confirmación de permisos antes de continuar: Claude Code puede leer y editar archivos y ejecutar comandos.
+- Para trabajar desde VS Code, pulsa **Elegir carpeta de trabajo**, luego **Abrir en VS Code** y **Copiar comando para terminal VS Code**. Pega el comando en la terminal integrada de esa misma carpeta. También puedes iniciar Claude Code desde su botón del panel; se usará la carpeta elegida.
 - Para probar la conexión desde PowerShell, sitúate en la carpeta de proyecto deseada y ejecuta:
 
 ```powershell
@@ -103,11 +104,23 @@ Este comando conecta Claude Code con Ollama local; no es lo mismo que ejecutar `
 
 Los pasos y comandos de instalación corresponden a Claude Code oficial y Ollama. Consulta también la [guía oficial de instalación de Claude Code](https://code.claude.com/docs/en/setup) y la [guía de Ollama para Claude Code](https://docs.ollama.com/integrations/claude-code) si cambian los requisitos.
 
+## Agentes locales y automatización
+
+La pestaña **Agentes Locales** agrupa cuatro paneles independientes:
+
+- **OpenClaw:** ejecuta su instalador oficial de Windows en una consola PowerShell visible y completa allí la configuración. Selecciona Ollama como proveedor si quieres usar un modelo local; el dashboard se abre con el botón **Abrir dashboard**.
+- **Hermes Agent:** instala con el instalador oficial de Nous Research. Para conectarlo al motor local, inicia Hermes y usa `hermes model` para elegir Ollama.
+- **Codex local:** instala el CLI oficial con npm, prepara `qwen3.5:4b` con Ollama y ejecuta `ollama launch codex`. El botón **Iniciar local** solicita una carpeta de trabajo.
+- **n8n:** instala con npm y arranca el editor local en `http://127.0.0.1:5678`. El servicio se configura para escuchar solo en loopback; el botón **Detener** cierra el proceso iniciado por SMR WinUtil.
+
+Codex y n8n requieren Node.js LTS; el panel puede instalarlo mediante WinGet. SMR WinUtil se ejecuta como administrador, así que los instaladores y agentes iniciados desde sus paneles heredan esos permisos. Lee las confirmaciones, selecciona carpetas adecuadas y revisa las autorizaciones antes de permitir cambios o comandos. OpenClaw y Hermes pueden conectarse a canales o servicios externos solo si los configuras. La instancia local de n8n no publica webhooks por Internet.
+
 ## Direcciones locales y privacidad
 
 - JARVIS web: `http://127.0.0.1:8765`
 - API local de OpenJarvis: `http://127.0.0.1:8000`
 - Ollama: `http://127.0.0.1:11434`
+- Editor local de n8n: `http://127.0.0.1:5678`
 
 Estos servicios están pensados para usarse en el mismo equipo. No expongas esos puertos a Internet. El historial, los ajustes y los recuerdos locales permanecen en el equipo; las funciones de reconocimiento de voz pueden depender del navegador.
 

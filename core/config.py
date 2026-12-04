@@ -5,7 +5,7 @@ import platform
 import sys
 
 APP_NAME = "SMR WinUtil"
-APP_VERSION = "0.2.5"
+APP_VERSION = "0.2.6"
 
 IS_WINDOWS = platform.system() == "Windows"
 FROZEN = getattr(sys, "frozen", False)

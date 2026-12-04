@@ -21,7 +21,7 @@ class OpenJarvisModelDiscoveryTests(unittest.TestCase):
         executable = r"C:\SMR\jarvis.exe"
         with patch("ui.tab_ai.sys.frozen", True, create=True), patch(
             "ui.tab_ai.sys.executable",
-            r"C:\SMR\SMR_WinUtil_v0.2.5.exe",
+            r"C:\SMR\SMR_WinUtil_v0.2.6.exe",
         ), patch("ui.tab_ai.os.path.isfile", return_value=True), patch(
             "ui.tab_ai.shutil.which",
         ) as which:
@@ -135,6 +135,54 @@ class OpenJarvisModelDiscoveryTests(unittest.TestCase):
                 "--model", "qwen3.5:2b",
             ],
         )
+
+    def test_service_uses_the_model_selected_during_installation(self):
+        executable = r"C:\SMR\jarvis.exe"
+        process = Mock()
+        process.poll.return_value = None
+        model = "qwen3.5:4b"
+
+        with patch("ui.tab_ai._OPENJARVIS_PROC", None), patch(
+            "ui.tab_ai.openjarvis_request",
+            side_effect=[URLError("server stopped"), {}],
+        ), patch(
+            "ui.tab_ai.find_openjarvis_executable",
+            return_value=executable,
+        ), patch(
+            "ui.tab_ai.ensure_web_ollama_service",
+        ), patch(
+            "ui.tab_ai.ollama_request",
+            return_value={"models": [{"name": model}]},
+        ), patch(
+            "ui.tab_ai.subprocess.Popen",
+            return_value=process,
+        ) as start_server:
+            ensure_openjarvis_service(model)
+
+        self.assertIn("--model", start_server.call_args.args[0])
+        self.assertEqual(start_server.call_args.args[0][-2:], ["--model", model])
+
+    def test_install_download_starts_local_api_for_selected_model(self):
+        tab = object.__new__(AILocalTab)
+        tab.app = SimpleNamespace(log=Mock())
+        model = "qwen3.5:4b"
+        completed = subprocess.CompletedProcess(args=["ollama"], returncode=0)
+
+        with patch(
+            "ui.tab_ai.install_ollama_and_start",
+            return_value=r"C:\Ollama\ollama.exe",
+        ), patch(
+            "ui.tab_ai.find_openjarvis_executable",
+            return_value=r"C:\SMR\jarvis.exe",
+        ), patch.object(tab, "_run", return_value=completed) as run, patch(
+            "ui.tab_ai.ensure_openjarvis_service",
+        ) as start_service:
+            self.assertEqual(tab._install_jarvis_worker(model), model)
+
+        run.assert_called_once_with(
+            [r"C:\Ollama\ollama.exe", "pull", model], timeout=1800,
+        )
+        start_service.assert_called_once_with(model)
 
 
 if __name__ == "__main__":

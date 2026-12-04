@@ -160,7 +160,7 @@ _CLAUDE_LOCK = threading.Lock()
 _CLAUDE_PROCESS = None
 
 
-def start_local_claude_code():
+def start_local_claude_code(workspace=APP_DIR):
     global _CLAUDE_PROCESS
     model = CLAUDE_CODE_MODEL
     claude = find_claude_code_executable()
@@ -185,7 +185,7 @@ def start_local_claude_code():
         env["PATH"] = os.path.dirname(claude) + os.pathsep + env.get("PATH", "")
         _CLAUDE_PROCESS = subprocess.Popen(
             [ollama, "launch", "claude", "--model", model],
-            cwd=APP_DIR,
+            cwd=workspace,
             env=env,
             creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0),
         )
@@ -365,7 +365,7 @@ def install_ollama_and_start():
     return executable
 
 
-def ensure_openjarvis_service():
+def ensure_openjarvis_service(model=None):
     global _OPENJARVIS_PROC
     with _OPENJARVIS_START_LOCK:
         try:
@@ -385,7 +385,7 @@ def ensure_openjarvis_service():
             executable, "serve", "--host", "127.0.0.1", "--port", "8000",
             "--engine", "ollama", "--agent", "simple",
         ]
-        model = ollama_models[0].get("name") if ollama_models else None
+        model = model or (ollama_models[0].get("name") if ollama_models else None)
         if model:
             args.extend(["--model", model])
 
@@ -1908,6 +1908,8 @@ class AILocalTab(BaseTab):
             raise RuntimeError(
                 f"No se pudo descargar {model}: {(result.stderr or result.stdout).strip()}"
             )
+        self.app.log("Iniciando OpenJarvis en http://127.0.0.1:8000...", "info")
+        ensure_openjarvis_service(model)
         return model
 
     def _ensure_ollama_server(self, executable):

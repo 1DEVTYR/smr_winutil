@@ -275,6 +275,29 @@ class ClaudeCodeLaunchTests(unittest.TestCase):
             [r"C:\Ollama\ollama.exe", "launch", "claude", "--model", CLAUDE_CODE_MODEL],
         )
 
+    def test_launcher_uses_the_selected_workspace(self):
+        process = Mock()
+        process.pid = 4321
+        process.poll.return_value = None
+        workspace = r"C:\Projects\local-agent"
+
+        with patch("ui.tab_ai._CLAUDE_PROCESS", None), patch(
+            "ui.tab_ai.find_claude_code_executable",
+            return_value=r"C:\Claude\claude.exe",
+        ), patch(
+            "ui.tab_ai.find_ollama_executable",
+            return_value=r"C:\Ollama\ollama.exe",
+        ), patch("ui.tab_ai.ensure_web_ollama_service"), patch(
+            "ui.tab_ai.ollama_request",
+            return_value={"models": [{"name": CLAUDE_CODE_MODEL}]},
+        ), patch(
+            "ui.tab_ai.subprocess.Popen",
+            return_value=process,
+        ) as launch:
+            start_local_claude_code(workspace)
+
+        self.assertEqual(launch.call_args.kwargs["cwd"], workspace)
+
 
 if __name__ == "__main__":
     unittest.main()
