@@ -21,7 +21,7 @@ class OpenJarvisModelDiscoveryTests(unittest.TestCase):
         executable = r"C:\SMR\jarvis.exe"
         with patch("ui.tab_ai.sys.frozen", True, create=True), patch(
             "ui.tab_ai.sys.executable",
-            r"C:\SMR\SMR_WinUtil_v0.2.6.exe",
+            r"C:\SMR\SMR_WinUtil_v0.2.7.exe",
         ), patch("ui.tab_ai.os.path.isfile", return_value=True), patch(
             "ui.tab_ai.shutil.which",
         ) as which:

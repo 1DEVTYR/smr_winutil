@@ -1,14 +1,14 @@
-# SMR WinUtil v0.2.6
+# SMR WinUtil v0.2.7
 
 Herramienta técnica para Windows destinada a aulas, laboratorios y equipos administrados. Reúne despliegue de software, diagnóstico de red, mantenimiento, inventario de hardware, inteligencia artificial local y agentes de automatización.
 
 ## Descargar e instalar
 
-[**Descargar SMR WinUtil v0.2.6 para Windows**](https://github.com/1DEVTYR/smr_winutil/raw/refs/heads/main/dist/SMR_WinUtil_v0.2.6.zip)
+[**Descargar SMR WinUtil v0.2.7 para Windows**](https://github.com/1DEVTYR/smr_winutil/raw/refs/heads/main/dist/SMR_WinUtil_v0.2.7.zip)
 
 1. Descarga y extrae el ZIP completo.
-2. Conserva `SMR_WinUtil_v0.2.6.exe` junto a `jarvis.exe`, `OPENJARVIS-LICENSE.txt`, `README.md`, `GUIA_USUARIO.md`, `LICENSE.txt` y la carpeta `assets`.
-3. Ejecuta `SMR_WinUtil_v0.2.6.exe`.
+2. Conserva `SMR_WinUtil_v0.2.7.exe` junto a `jarvis.exe`, `OPENJARVIS-LICENSE.txt`, `README.md`, `GUIA_USUARIO.md`, `LICENSE.txt` y la carpeta `assets`.
+3. Ejecuta `SMR_WinUtil_v0.2.7.exe`.
 4. Acepta el aviso UAC: la aplicación solicita permisos de administrador para ejecutar instalaciones y tareas de mantenimiento.
 
 La aplicación es portable y no crea por sí sola una entrada de desinstalación.
@@ -17,16 +17,16 @@ Instalación por PowerShell:
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$zip = Join-Path $env:TEMP 'SMR_WinUtil_v0.2.6.zip'
+$zip = Join-Path $env:TEMP 'SMR_WinUtil_v0.2.7.zip'
 $installPath = Join-Path $env:LOCALAPPDATA 'Programs\SMR_WinUtil'
 
 Invoke-WebRequest `
-  -Uri 'https://github.com/1DEVTYR/smr_winutil/raw/refs/heads/main/dist/SMR_WinUtil_v0.2.6.zip' `
+  -Uri 'https://github.com/1DEVTYR/smr_winutil/raw/refs/heads/main/dist/SMR_WinUtil_v0.2.7.zip' `
   -OutFile $zip
 
 New-Item -ItemType Directory -Path $installPath -Force | Out-Null
 Expand-Archive -Path $zip -DestinationPath $installPath -Force
-& (Join-Path $installPath 'SMR_WinUtil_v0.2.6.exe')
+& (Join-Path $installPath 'SMR_WinUtil_v0.2.7.exe')
 ```
 
 ## Pestañas disponibles
@@ -37,8 +37,8 @@ Expand-Archive -Path $zip -DestinationPath $installPath -Force
 | **Red y Servicios** | Inventario de adaptadores, tabla ARP y rutas, puertos locales, redes Wi-Fi, escaneo limitado a redes privadas, tráfico, `pktmon`, auditoría y panel web local. |
 | **Mantenimiento** | Limpia temporales, ejecuta SFC, DISM, análisis de disco, Defender, DNS y Spooler; configura extensiones y archivos ocultos y activa el plan de alto rendimiento. |
 | **Hardware e Informe** | Consulta CPU, memoria, GPU, placa, BIOS, discos, adaptadores y uso actual; permite actualizar datos y exportar un informe HTML. |
-| **IA Local** | Prepara Ollama y OpenJarvis, descarga modelos ligeros, chatea localmente y abre JARVIS en `127.0.0.1:8765`. |
-| **Claude Code** | Comprueba e instala Ollama, descarga `qwen2.5-coder:1.5b`, inicia Claude Code con el proveedor local y abre el chat web en `127.0.0.1:8767`. |
+| **IA Local** | Prepara Ollama y OpenJarvis, descarga modelos ligeros, chatea localmente y abre JARVIS en `127.0.0.1:8765`, con integración Obsidian. |
+| **Claude Code** | Comprueba e instala Ollama, descarga `qwen2.5-coder:1.5b`, inicia Claude Code con el proveedor local y abre el chat web en `127.0.0.1:8767`, compatible con la misma bóveda Obsidian. |
 | **Agentes Locales** | Instala Node.js/Ollama y prepara OpenClaw, Hermes Agent, Codex CLI y n8n local en `127.0.0.1:5678`. |
 
 ## Preparación de IA
@@ -63,7 +63,7 @@ SMR WinUtil ejecuta operaciones administrativas y puede iniciar procesos que lea
 
 ## Privacidad y almacenamiento
 
-Ollama, OpenJarvis, JARVIS y el chat local funcionan en el equipo mediante direcciones `127.0.0.1`. El historial y los datos locales se conservan en el equipo. Las funciones de voz de las interfaces web pueden depender del navegador.
+Ollama, OpenJarvis, JARVIS y el chat local funcionan en el equipo mediante direcciones `127.0.0.1`. El historial y los datos locales se conservan en el equipo. JARVIS y el chat de código pueden consultar y guardar notas Markdown en la misma bóveda Obsidian, con memoria contextual opcional por asistente. Las funciones de voz de las interfaces web pueden depender del navegador.
 
 Direcciones principales:
 

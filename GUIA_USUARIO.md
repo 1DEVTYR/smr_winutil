@@ -1,6 +1,6 @@
 # Manual de usuario de SMR WinUtil
 
-Esta guía explica la preparación y el uso de las funciones principales de SMR WinUtil v0.2.6. Instalar la aplicación no instala automáticamente todos los motores, modelos, clientes o agentes externos.
+Esta guía explica la preparación y el uso de las funciones principales de SMR WinUtil v0.2.7. Instalar la aplicación no instala automáticamente todos los motores, modelos, clientes o agentes externos.
 
 Ejecuta SMR WinUtil como administrador para permitir operaciones de sistema. El administrador puede rechazar una operación cancelando su confirmación.
 
@@ -101,7 +101,7 @@ JARVIS combina una interfaz local, Ollama y el servidor OpenJarvis.
 
 ### Preparación
 
-1. Extrae el ZIP completo y conserva `jarvis.exe` junto a `SMR_WinUtil_v0.2.6.exe`.
+1. Extrae el ZIP completo y conserva `jarvis.exe` junto a `SMR_WinUtil_v0.2.7.exe`.
 2. Abre **IA Local**.
 3. Selecciona uno o varios modelos en **MODELOS LIVIANOS**.
 4. Pulsa **Descargar seleccionados** o usa **Instalar JARVISBuild**.
@@ -210,6 +210,18 @@ Al iniciar Claude Code:
 - El asistente utiliza el modelo local y no requiere pegar claves API para esa conexión.
 
 **Abrir interfaz web de chat** inicia el chat local independiente en `http://127.0.0.1:8767` una vez completados los requisitos. Sus conversaciones están separadas de JARVIS.
+
+### Integración con Obsidian
+
+El chat local de Claude Code puede usar la misma bóveda Obsidian configurada por JARVIS:
+
+1. En el panel lateral **Obsidian · Bóveda compartida**, comprueba la ruta detectada o escribe la ruta de una bóveda existente y pulsa **Conectar bóveda**.
+2. Activa **Memoria Obsidian** para que el modelo consulte notas relacionadas con cada pregunta. La preferencia se guarda para Claude y no cambia la preferencia independiente de JARVIS.
+3. Pulsa **Guardar intercambio en Obsidian** debajo de una respuesta para crear una nota Markdown con la pregunta y la respuesta.
+4. Pulsa **Archivar conversación** para guardar un resumen de toda la conversación en `Sesiones`.
+5. Selecciona una nota reciente para previsualizarla; desde la vista previa puedes abrirla en el equipo.
+
+La ruta predeterminada es `obsidian_memory`. La conexión es compartida y las notas se guardan en la bóveda configurada, bajo `Notas_JARVIS` y `Sesiones`, con etiquetas que identifican Claude. La memoria contextual de Obsidian solo se añade cuando su interruptor está activado; los recuerdos locales de Claude siguen siendo independientes.
 
 ## Agentes Locales
 

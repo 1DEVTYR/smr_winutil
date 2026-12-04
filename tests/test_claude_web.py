@@ -8,8 +8,19 @@ from urllib.request import Request, urlopen
 from pathlib import Path
 from unittest.mock import patch
 
-from core.ai_store import create_conversation, get_conversation, save_memory
-from ui.claude_web import ClaudeWebHandler, _CLAUDE_ACTION_TOKEN
+from core.ai_store import (
+    append_message,
+    create_conversation,
+    get_assistant_settings,
+    get_conversation,
+    save_assistant_settings,
+    save_memory,
+)
+from ui.claude_web import (
+    ClaudeWebHandler,
+    _CLAUDE_ACTION_TOKEN,
+    _generate_obsidian_metadata,
+)
 from ui.tab_ai import CLAUDE_CODE_MODEL
 
 
@@ -29,15 +40,39 @@ class ClaudeWebTests(unittest.TestCase):
 
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name).resolve()
         self.database_patch = patch(
             "core.ai_store._database_path",
-            return_value=Path(self.temporary.name) / "assistant_data.sqlite3",
+            return_value=self.root / "assistant_data.sqlite3",
         )
         self.database_patch.start()
+        self.vault_config_patch = patch(
+            "core.jarvis_memory._config_file",
+            return_value=self.root / "settings" / "jarvis_memory.json",
+        )
+        self.vault_config_patch.start()
+        self.app_dir_patch = patch("core.jarvis_memory.APP_DIR", str(self.root))
+        self.app_dir_patch.start()
 
     def tearDown(self):
+        self.app_dir_patch.stop()
+        self.vault_config_patch.stop()
         self.database_patch.stop()
         self.temporary.cleanup()
+
+    def request(self, path, body=None, token=True):
+        headers = {}
+        data = None
+        method = "GET"
+        if body is not None:
+            data = json.dumps(body).encode("utf-8")
+            headers["Content-Type"] = "application/json"
+            method = "POST"
+        if token:
+            headers["X-SMR-Action-Token"] = _CLAUDE_ACTION_TOKEN
+        request = Request(self.base_url + path, data=data, headers=headers, method=method)
+        with urlopen(request, timeout=2) as response:
+            return response.status, json.loads(response.read().decode("utf-8"))
 
     def test_chat_page_is_local_and_names_the_actual_model(self):
         with urlopen(self.base_url, timeout=2) as response:
@@ -48,8 +83,114 @@ class ClaudeWebTests(unittest.TestCase):
         self.assertIn("No es la API de Anthropic", page)
         self.assertIn("Conversaciones guardadas", page)
         self.assertIn("Memoria local de Claude", page)
+        self.assertIn("Obsidian · Bóveda compartida", page)
+        self.assertIn("Memoria Obsidian: OFF", page)
         self.assertNotIn("{{ACTION_TOKEN}}", page)
         self.assertNotIn("{{MODEL}}", page)
+
+    def test_obsidian_metadata_uses_the_local_claude_model(self):
+        raw_metadata = {
+            "title": "Resumen",
+            "summary": "- Nota generada localmente.",
+            "tags": ["codigo", "memoria", "tecnico"],
+        }
+        with patch(
+            "ui.claude_web.ollama_request",
+            return_value={"message": {"content": json.dumps(raw_metadata)}},
+        ) as model_request:
+            metadata = _generate_obsidian_metadata("Contenido local.", CLAUDE_CODE_MODEL, "memory")
+
+        model_request.assert_called_once()
+        endpoint, payload = model_request.call_args.args
+        self.assertEqual(endpoint, "/api/chat")
+        self.assertEqual(payload["model"], CLAUDE_CODE_MODEL)
+        self.assertEqual(payload["format"], "json")
+        self.assertEqual(metadata["tags"][0], "claude")
+        with self.assertRaises(ValueError):
+            _generate_obsidian_metadata("Contenido local.", "otro-modelo", "memory")
+
+    def test_obsidian_routes_connect_save_list_and_archive_in_shared_vault(self):
+        vault = self.root / "Vault"
+        with self.assertRaises(HTTPError) as error:
+            self.request("/api/obsidian/status", token=False)
+        self.assertEqual(error.exception.code, 403)
+
+        status, connected = self.request(
+            "/api/obsidian/connect", {"vault_path": str(vault)},
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(Path(connected["vault_path"]), vault)
+
+        metadata = {
+            "title": "Notas de código",
+            "summary": "- La conversación trata sobre Python.",
+            "tags": ["claude", "memoria", "codigo"],
+        }
+        with patch("ui.claude_web._generate_obsidian_metadata", return_value=metadata):
+            status, saved = self.request("/api/obsidian/save", {
+                "user_text": "Ayúdame con Python.",
+                "assistant_text": "Claro, revisemos el código.",
+            })
+
+        self.assertEqual(status, 200)
+        self.assertTrue(saved["note"].startswith("Notas_JARVIS/"))
+        note_path = vault / saved["note"]
+        self.assertIn("Ayúdame con Python.", note_path.read_text(encoding="utf-8"))
+        self.assertEqual(self.request("/api/obsidian/list")[1]["notes"][0]["title"], "Notas de código")
+        status, note = self.request(
+            "/api/obsidian/note?path=" + saved["note"].replace("/", "%2F"),
+        )
+        self.assertEqual(status, 200)
+        self.assertIn("Claro, revisemos el código.", note["content"])
+
+        chat = create_conversation("claude")
+        append_message("claude", chat["id"], "user", "Resume esta conversación.")
+        append_message("claude", chat["id"], "assistant", "Resumen local.")
+        with patch("ui.claude_web._generate_obsidian_metadata", return_value=metadata):
+            status, archived = self.request("/api/obsidian/archive-session", {
+                "conversation_id": chat["id"],
+            })
+        self.assertEqual(status, 200)
+        self.assertTrue(archived["saved"])
+        self.assertTrue((vault / archived["note"]).is_file())
+
+    def test_obsidian_context_is_only_added_when_enabled(self):
+        vault = self.root / "Vault"
+        self.request("/api/obsidian/connect", {"vault_path": str(vault)})
+        note = vault / "Notas_JARVIS" / "pytest.md"
+        note.write_text(
+            "# Python pytest fixtures\n\nUse pytest fixtures for Windows paths.",
+            encoding="utf-8",
+        )
+        chat = create_conversation("claude")
+        ollama_result = {"message": {"content": "Respuesta local."}}
+
+        with patch("ui.claude_web.ollama_request", return_value=ollama_result) as model_request:
+            status, disabled_result = self.request("/api/chat", {
+                "conversation_id": chat["id"],
+                "messages": [{"role": "user", "content": "How do pytest fixtures handle Windows paths?"}],
+            })
+            self.assertEqual(status, 200)
+            self.assertEqual(disabled_result["memory_files"], [])
+            self.assertFalse(any(
+                "Contexto de Obsidian" in message["content"]
+                for message in model_request.call_args.args[1]["messages"]
+            ))
+
+            save_assistant_settings("claude", {"memory_enabled": True})
+            status, enabled_result = self.request("/api/chat", {
+                "conversation_id": chat["id"],
+                "messages": [{"role": "user", "content": "How do pytest fixtures handle Windows paths?"}],
+            })
+
+        self.assertEqual(status, 200)
+        self.assertEqual(enabled_result["memory_files"][0]["path"], "Notas_JARVIS/pytest.md")
+        self.assertTrue(any(
+            "Contexto de Obsidian" in message["content"]
+            and "Use pytest fixtures for Windows paths." in message["content"]
+            for message in model_request.call_args.args[1]["messages"]
+        ))
+        self.assertTrue(get_assistant_settings("claude")["memory_enabled"])
 
     def test_chat_uses_fixed_local_model_and_persists_both_messages(self):
         chat = create_conversation("claude")
