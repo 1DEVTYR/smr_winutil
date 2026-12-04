@@ -13,6 +13,10 @@ import customtkinter as ctk
 
 from core.config import APP_DIR, COLORS
 from .base_tab import BaseTab
+from .local_agents_web import (
+    open_local_agent_chat_web,
+    stop_local_agent_chat_web_servers,
+)
 from .tab_ai import (
     ensure_web_ollama_service,
     find_ollama_executable,
@@ -278,7 +282,7 @@ class LocalToolsTab(BaseTab):
             fg_color=COLORS["accent"],
         ).pack(side="left", padx=3)
         ctk.CTkButton(
-            controls, text="Abrir chat web", command=self._open_chat_web,
+            controls, text="Abrir JARVIS web", command=self._open_chat_web,
             fg_color=COLORS["accent"],
         ).pack(side="left", padx=3)
         ctk.CTkButton(
@@ -300,6 +304,11 @@ class LocalToolsTab(BaseTab):
             fg_color=COLORS["bg_card_hover"],
         ).pack(side="left", padx=3)
         ctk.CTkButton(
+            controls, text="Abrir chat web",
+            command=lambda: self._open_agent_chat_web("openclaw"),
+            fg_color=COLORS["accent"],
+        ).pack(side="left", padx=3)
+        ctk.CTkButton(
             controls, text="Guía oficial",
             command=lambda: webbrowser.open("https://docs.openclaw.ai/platforms/windows"),
             fg_color=COLORS["bg_card_hover"],
@@ -317,6 +326,11 @@ class LocalToolsTab(BaseTab):
         ctk.CTkButton(
             controls, text="Abrir Hermes", command=self._open_hermes,
             fg_color=COLORS["bg_card_hover"],
+        ).pack(side="left", padx=3)
+        ctk.CTkButton(
+            controls, text="Abrir chat web",
+            command=lambda: self._open_agent_chat_web("hermes"),
+            fg_color=COLORS["accent"],
         ).pack(side="left", padx=3)
         ctk.CTkButton(
             controls, text="Guía de Ollama",
@@ -337,6 +351,11 @@ class LocalToolsTab(BaseTab):
         ).pack(side="left", padx=3)
         ctk.CTkButton(
             controls, text="Iniciar local", command=self._open_codex,
+            fg_color=COLORS["accent"],
+        ).pack(side="left", padx=3)
+        ctk.CTkButton(
+            controls, text="Abrir chat web",
+            command=lambda: self._open_agent_chat_web("codex"),
             fg_color=COLORS["accent"],
         ).pack(side="left", padx=3)
         ctk.CTkButton(
@@ -609,6 +628,18 @@ class LocalToolsTab(BaseTab):
             return
         self.app.log(f"Chat web local disponible en {url}.", "ok")
 
+    def _open_agent_chat_web(self, agent_id):
+        try:
+            url = open_local_agent_chat_web(agent_id)
+        except (OSError, RuntimeError, ValueError) as exc:
+            self.app.notify(
+                "Chat web local",
+                f"No se pudo abrir el chat de {agent_id}: {exc}",
+                "error",
+            )
+            return
+        self.app.log(f"Chat web de {agent_id} disponible en {url}.", "ok")
+
     def _open_hermes(self):
         executable = find_hermes_executable()
         if not executable:
@@ -721,4 +752,5 @@ class LocalToolsTab(BaseTab):
             self.app.log(f"No se pudo detener n8n al cerrar SMR WinUtil: {exc}", "err")
         self._n8n_process = None
         stop_local_chat_web_server()
+        stop_local_agent_chat_web_servers()
         super().destroy()

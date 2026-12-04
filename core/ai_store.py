@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 _DATABASE_LOCK = threading.RLock()
-_ASSISTANTS = {"jarvis", "claude"}
+_ASSISTANTS = {"jarvis", "claude", "openclaw", "hermes", "codex"}
 _MAX_MESSAGE_LENGTH = 12000
 _MAX_MEMORY_LENGTH = 5000
 _SETTING_DEFAULTS = {

@@ -1,14 +1,14 @@
-# SMR WinUtil v0.2.8
+# SMR WinUtil v0.2.9
 
 Herramienta técnica para Windows destinada a aulas, laboratorios y equipos administrados. Reúne despliegue de software, diagnóstico de red, mantenimiento, inventario de hardware, inteligencia artificial local y agentes de automatización.
 
 ## Descargar e instalar
 
-[**Descargar SMR WinUtil v0.2.8 para Windows**](https://github.com/1DEVTYR/smr_winutil/raw/refs/heads/main/dist/SMR_WinUtil_v0.2.8.zip)
+[**Descargar SMR WinUtil v0.2.9 para Windows**](https://github.com/1DEVTYR/smr_winutil/raw/refs/heads/main/dist/SMR_WinUtil_v0.2.9.zip)
 
 1. Descarga y extrae el ZIP completo.
-2. Conserva `SMR_WinUtil_v0.2.8.exe` junto a `jarvis.exe`, `OPENJARVIS-LICENSE.txt`, `README.md`, `GUIA_USUARIO.md`, `LICENSE.txt` y la carpeta `assets`.
-3. Ejecuta `SMR_WinUtil_v0.2.8.exe`.
+2. Conserva `SMR_WinUtil_v0.2.9.exe` junto a `jarvis.exe`, `OPENJARVIS-LICENSE.txt`, `README.md`, `GUIA_USUARIO.md`, `LICENSE.txt` y la carpeta `assets`.
+3. Ejecuta `SMR_WinUtil_v0.2.9.exe`.
 4. Acepta el aviso UAC: la aplicación solicita permisos de administrador para ejecutar instalaciones y tareas de mantenimiento.
 
 La aplicación es portable y no crea por sí sola una entrada de desinstalación.
@@ -17,16 +17,16 @@ Instalación por PowerShell:
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$zip = Join-Path $env:TEMP 'SMR_WinUtil_v0.2.8.zip'
+$zip = Join-Path $env:TEMP 'SMR_WinUtil_v0.2.9.zip'
 $installPath = Join-Path $env:LOCALAPPDATA 'Programs\SMR_WinUtil'
 
 Invoke-WebRequest `
-  -Uri 'https://github.com/1DEVTYR/smr_winutil/raw/refs/heads/main/dist/SMR_WinUtil_v0.2.8.zip' `
+  -Uri 'https://github.com/1DEVTYR/smr_winutil/raw/refs/heads/main/dist/SMR_WinUtil_v0.2.9.zip' `
   -OutFile $zip
 
 New-Item -ItemType Directory -Path $installPath -Force | Out-Null
 Expand-Archive -Path $zip -DestinationPath $installPath -Force
-& (Join-Path $installPath 'SMR_WinUtil_v0.2.8.exe')
+& (Join-Path $installPath 'SMR_WinUtil_v0.2.9.exe')
 ```
 
 ## Pestañas disponibles
@@ -39,7 +39,7 @@ Expand-Archive -Path $zip -DestinationPath $installPath -Force
 | **Hardware e Informe** | Consulta CPU, memoria, GPU, placa, BIOS, discos, adaptadores y uso actual; permite actualizar datos y exportar un informe HTML. |
 | **IA Local** | Prepara Ollama y OpenJarvis, descarga modelos ligeros, chatea localmente y abre JARVIS en `127.0.0.1:8765`, con integración Obsidian. |
 | **Claude Code** | Comprueba e instala Ollama, descarga `qwen2.5-coder:1.5b`, inicia Claude Code con el proveedor local y abre el chat web en `127.0.0.1:8767`, compatible con la misma bóveda Obsidian. |
-| **Agentes Locales** | Prepara OpenClaw, Hermes, Codex CLI y n8n; abre un chat web JARVIS compartido para modelos Ollama con Obsidian. |
+| **Agentes Locales** | Prepara OpenClaw, Hermes, Codex CLI y n8n; ofrece chats web Ollama independientes para OpenClaw, Hermes y Codex, con historial y memoria Obsidian propios. |
 
 ## Preparación de IA
 
@@ -48,7 +48,7 @@ Las funciones de IA son opcionales. Instalar SMR WinUtil no descarga automática
 - En **IA Local**, usa **Instalar JARVISBuild** para instalar Ollama si hace falta, descargar el modelo seleccionado e iniciar OpenJarvis en `127.0.0.1:8000`.
 - En **Claude Code**, instala primero el cliente oficial de Claude Code y pulsa **Comprobar requisitos**.
 - En **Agentes Locales**, instala Node.js LTS para Codex CLI y n8n.
-- En **Agentes Locales**, pulsa **Abrir chat web** para conversar en el navegador con los modelos Ollama y la memoria Obsidian compartida.
+- En las tarjetas **OpenClaw**, **Hermes Agent** y **Codex Local**, pulsa **Abrir chat web** para abrir su panel Ollama independiente. Cada uno conserva historial y preferencia de memoria Obsidian por separado.
 
 La primera descarga de modelos puede tardar y necesita Internet.
 
@@ -64,7 +64,7 @@ SMR WinUtil ejecuta operaciones administrativas y puede iniciar procesos que lea
 
 ## Privacidad y almacenamiento
 
-Ollama, OpenJarvis, JARVIS y el chat local funcionan en el equipo mediante direcciones `127.0.0.1`. El historial y los datos locales se conservan en el equipo. JARVIS y el chat de código pueden consultar y guardar notas Markdown en la misma bóveda Obsidian, con memoria contextual opcional por asistente. Las funciones de voz de las interfaces web pueden depender del navegador.
+Ollama, OpenJarvis, JARVIS y los chats locales funcionan en el equipo mediante direcciones `127.0.0.1`. El historial y los datos locales se conservan en el equipo. Cada chat mantiene conversaciones y memoria contextual independientes; todos pueden consultar la misma bóveda Obsidian cuando se activa esa opción.
 
 Direcciones principales:
 
@@ -72,6 +72,9 @@ Direcciones principales:
 - OpenJarvis API: `http://127.0.0.1:8000`
 - Ollama: `http://127.0.0.1:11434`
 - Chat local de Claude Code: `http://127.0.0.1:8767`
+- Chat web de OpenClaw: `http://127.0.0.1:8768`
+- Chat web de Hermes: `http://127.0.0.1:8769`
+- Chat web de Codex: `http://127.0.0.1:8770`
 - Panel local de red: `http://127.0.0.1:8766`
 - n8n: `http://127.0.0.1:5678`
 

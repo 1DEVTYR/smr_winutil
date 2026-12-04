@@ -29,7 +29,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='SMR_WinUtil_v0.2.8',
+    name='SMR_WinUtil_v0.2.9',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

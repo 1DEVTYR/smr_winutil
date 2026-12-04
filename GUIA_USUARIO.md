@@ -1,6 +1,6 @@
 # Manual de usuario de SMR WinUtil
 
-Esta guía explica la preparación y el uso de las funciones principales de SMR WinUtil v0.2.8. Instalar la aplicación no instala automáticamente todos los motores, modelos, clientes o agentes externos.
+Esta guía explica la preparación y el uso de las funciones principales de SMR WinUtil v0.2.9. Instalar la aplicación no instala automáticamente todos los motores, modelos, clientes o agentes externos.
 
 Ejecuta SMR WinUtil como administrador para permitir operaciones de sistema. El administrador puede rechazar una operación cancelando su confirmación.
 
@@ -101,7 +101,7 @@ JARVIS combina una interfaz local, Ollama y el servidor OpenJarvis.
 
 ### Preparación
 
-1. Extrae el ZIP completo y conserva `jarvis.exe` junto a `SMR_WinUtil_v0.2.8.exe`.
+1. Extrae el ZIP completo y conserva `jarvis.exe` junto a `SMR_WinUtil_v0.2.9.exe`.
 2. Abre **IA Local**.
 3. Selecciona uno o varios modelos en **MODELOS LIVIANOS**.
 4. Pulsa **Descargar seleccionados** o usa **Instalar JARVISBuild**.
@@ -225,7 +225,7 @@ La ruta predeterminada es `obsidian_memory`. La conexión es compartida y las no
 
 ## Agentes Locales
 
-La pestaña contiene una base local y cuatro herramientas. En la tarjeta **BASE LOCAL**, pulsa **Abrir chat web** para abrir JARVIS en el navegador y conversar con modelos Ollama. Utiliza la misma integración Obsidian disponible en **IA Local**. Este chat es una interfaz compartida de Ollama; no reemplaza los dashboards o las consolas propios de cada agente.
+La pestaña contiene una base local y cuatro herramientas. JARVIS conserva su chat web compartido en la tarjeta **BASE LOCAL**. Además, las tarjetas OpenClaw, Hermes Agent y Codex Local tienen cada una su propio botón **Abrir chat web**. Cada página usa Ollama, mantiene conversaciones y preferencia de memoria Obsidian separadas y puede usar modelos locales instalados. Estos chats web no ejecutan las herramientas propias de los CLI: utiliza **Abrir dashboard** para OpenClaw o las consolas para las funciones nativas de cada agente.
 
 ### Ollama y Node.js
 
@@ -236,11 +236,11 @@ La pestaña contiene una base local y cuatro herramientas. En la tarjeta **BASE 
 
 ### OpenClaw
 
-**Instalar / configurar** abre el instalador oficial en una consola PowerShell visible. Completa allí la configuración y revisa los permisos. **Abrir dashboard** abre el dashboard después de instalar y arrancar OpenClaw.
+**Instalar / configurar** abre el instalador oficial en una consola PowerShell visible. Completa allí la configuración y revisa los permisos. **Abrir dashboard** abre la interfaz oficial de OpenClaw. **Abrir chat web** abre además el chat local independiente de Ollama y Obsidian.
 
 ### Hermes Agent
 
-**Instalar Hermes** ejecuta el instalador oficial. Después usa **Abrir Hermes** y elige una carpeta de trabajo. Para elegir Ollama como proveedor, inicia Hermes y usa `hermes model`.
+**Instalar Hermes** ejecuta el instalador oficial. Después usa **Abrir Hermes** y elige una carpeta de trabajo. Para elegir Ollama como proveedor, inicia Hermes y usa `hermes model`. **Abrir chat web** ofrece un chat local independiente con historial y memoria Obsidian propios.
 
 ### Codex local
 
@@ -259,6 +259,8 @@ ollama launch codex
 
 Codex puede leer y modificar esa carpeta y ejecutar comandos.
 
+**Abrir chat web** ofrece un chat Ollama independiente para Codex. No ejecuta comandos ni herramientas del CLI.
+
 ### n8n
 
 Requisitos:
@@ -276,6 +278,9 @@ Los flujos pueden ejecutar acciones, llamadas y comandos. Configura credenciales
 - API OpenJarvis: `http://127.0.0.1:8000`
 - Ollama: `http://127.0.0.1:11434`
 - Chat de Claude Code: `http://127.0.0.1:8767`
+- Chat web de OpenClaw: `http://127.0.0.1:8768`
+- Chat web de Hermes: `http://127.0.0.1:8769`
+- Chat web de Codex: `http://127.0.0.1:8770`
 - Panel de red: `http://127.0.0.1:8766`
 - n8n: `http://127.0.0.1:5678`
 
