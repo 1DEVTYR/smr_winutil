@@ -198,6 +198,10 @@ _OPENJARVIS_START_LOCK = threading.Lock()
 _PULL_STATE = {"running": False, "model": "", "message": "", "success": None}
 _WEB_OLLAMA_PROC = None
 _OPENJARVIS_PROC = None
+_LOCAL_WEB_LOCK = threading.Lock()
+_LOCAL_WEB_SERVER = None
+_LOCAL_WEB_THREAD = None
+LOCAL_CHAT_WEB_URL = "http://127.0.0.1:8765"
 
 
 def _generate_memory_metadata(content, model, purpose):
@@ -1718,12 +1722,46 @@ initialize();
 </script></body></html>"""
 
 
+def open_local_chat_web():
+    global _LOCAL_WEB_SERVER, _LOCAL_WEB_THREAD
+    with _LOCAL_WEB_LOCK:
+        if _LOCAL_WEB_SERVER is None:
+            server = ThreadingHTTPServer(("127.0.0.1", 8765), LocalWebHandler)
+            thread = threading.Thread(
+                target=server.serve_forever,
+                name="smr-local-ai-web",
+                daemon=True,
+            )
+            try:
+                thread.start()
+            except RuntimeError:
+                server.server_close()
+                raise
+            _LOCAL_WEB_SERVER = server
+            _LOCAL_WEB_THREAD = thread
+    if not webbrowser.open(LOCAL_CHAT_WEB_URL):
+        raise RuntimeError(f"No se pudo abrir el navegador. Abre {LOCAL_CHAT_WEB_URL}.")
+    return LOCAL_CHAT_WEB_URL
+
+
+def stop_local_chat_web_server():
+    global _LOCAL_WEB_SERVER, _LOCAL_WEB_THREAD
+    with _LOCAL_WEB_LOCK:
+        server = _LOCAL_WEB_SERVER
+        thread = _LOCAL_WEB_THREAD
+        _LOCAL_WEB_SERVER = None
+        _LOCAL_WEB_THREAD = None
+    if server is not None:
+        server.shutdown()
+        server.server_close()
+    if thread is not None:
+        thread.join(timeout=2)
+
+
 class AILocalTab(BaseTab):
     def __init__(self, master, app):
         super().__init__(master, app)
         self._busy = False
-        self._server = None
-        self._server_thread = None
         self._ollama_proc = None
         self._model_vars = {}
         self._messages = [{
@@ -2053,24 +2091,14 @@ class AILocalTab(BaseTab):
         self.app.log(f"Error en JARVISBuild: {exc}", "err")
 
     def _open_web_ui(self):
-        if self._server is None:
-            try:
-                self._server = ThreadingHTTPServer(("127.0.0.1", 8765), LocalWebHandler)
-                self._server_thread = threading.Thread(
-                    target=self._server.serve_forever,
-                    name="smr-local-ai-web",
-                    daemon=True,
-                )
-                self._server_thread.start()
-            except OSError as exc:
-                self._append_chat("JARVISBuild", f"No se pudo abrir el chat web: {exc}")
-                return
-        webbrowser.open("http://127.0.0.1:8765")
+        try:
+            open_local_chat_web()
+        except (OSError, RuntimeError) as exc:
+            self._append_chat("JARVISBuild", f"No se pudo abrir el chat web: {exc}")
 
     def destroy(self):
         global _OPENJARVIS_PROC, _WEB_OLLAMA_PROC
-        if self._server is not None:
-            self._server.shutdown()
+        stop_local_chat_web_server()
         if self._ollama_proc is not None:
             try:
                 self._ollama_proc.terminate()

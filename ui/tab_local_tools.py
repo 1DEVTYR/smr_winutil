@@ -19,6 +19,8 @@ from .tab_ai import (
     find_winget_executable,
     install_ollama_and_start,
     ollama_request,
+    open_local_chat_web,
+    stop_local_chat_web_server,
 )
 
 
@@ -259,7 +261,8 @@ class LocalToolsTab(BaseTab):
         _card, self._runtime_status, controls = self._card(
             parent, 0, 0, "BASE LOCAL · OLLAMA + NODE.JS",
             "Ollama sirve modelos en 127.0.0.1:11434. Node.js LTS es necesario para Codex y n8n. "
-            "Los agentes iniciados desde SMR heredan permisos de administrador.",
+            "Abre el chat web JARVIS con modelos Ollama y memoria Obsidian. "
+            "Los agentes lanzados heredan permisos de administrador.",
             COLORS["accent"], columnspan=2,
         )
         ctk.CTkButton(
@@ -272,6 +275,10 @@ class LocalToolsTab(BaseTab):
         ).pack(side="left", padx=3)
         ctk.CTkButton(
             controls, text="Descargar modelo Codex", command=self._download_code_model,
+            fg_color=COLORS["accent"],
+        ).pack(side="left", padx=3)
+        ctk.CTkButton(
+            controls, text="Abrir chat web", command=self._open_chat_web,
             fg_color=COLORS["accent"],
         ).pack(side="left", padx=3)
         ctk.CTkButton(
@@ -594,6 +601,14 @@ class LocalToolsTab(BaseTab):
         except OSError as exc:
             self.app.notify("OpenClaw", f"No se pudo abrir el dashboard: {exc}", "error")
 
+    def _open_chat_web(self):
+        try:
+            url = open_local_chat_web()
+        except (OSError, RuntimeError) as exc:
+            self.app.notify("Chat web local", f"No se pudo abrir el chat web: {exc}", "error")
+            return
+        self.app.log(f"Chat web local disponible en {url}.", "ok")
+
     def _open_hermes(self):
         executable = find_hermes_executable()
         if not executable:
@@ -705,4 +720,5 @@ class LocalToolsTab(BaseTab):
         except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
             self.app.log(f"No se pudo detener n8n al cerrar SMR WinUtil: {exc}", "err")
         self._n8n_process = None
+        stop_local_chat_web_server()
         super().destroy()

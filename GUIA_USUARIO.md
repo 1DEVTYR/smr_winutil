@@ -1,6 +1,6 @@
 # Manual de usuario de SMR WinUtil
 
-Esta guía explica la preparación y el uso de las funciones principales de SMR WinUtil v0.2.7. Instalar la aplicación no instala automáticamente todos los motores, modelos, clientes o agentes externos.
+Esta guía explica la preparación y el uso de las funciones principales de SMR WinUtil v0.2.8. Instalar la aplicación no instala automáticamente todos los motores, modelos, clientes o agentes externos.
 
 Ejecuta SMR WinUtil como administrador para permitir operaciones de sistema. El administrador puede rechazar una operación cancelando su confirmación.
 
@@ -101,7 +101,7 @@ JARVIS combina una interfaz local, Ollama y el servidor OpenJarvis.
 
 ### Preparación
 
-1. Extrae el ZIP completo y conserva `jarvis.exe` junto a `SMR_WinUtil_v0.2.7.exe`.
+1. Extrae el ZIP completo y conserva `jarvis.exe` junto a `SMR_WinUtil_v0.2.8.exe`.
 2. Abre **IA Local**.
 3. Selecciona uno o varios modelos en **MODELOS LIVIANOS**.
 4. Pulsa **Descargar seleccionados** o usa **Instalar JARVISBuild**.
@@ -225,7 +225,7 @@ La ruta predeterminada es `obsidian_memory`. La conexión es compartida y las no
 
 ## Agentes Locales
 
-La pestaña contiene una base local y cuatro herramientas.
+La pestaña contiene una base local y cuatro herramientas. En la tarjeta **BASE LOCAL**, pulsa **Abrir chat web** para abrir JARVIS en el navegador y conversar con modelos Ollama. Utiliza la misma integración Obsidian disponible en **IA Local**. Este chat es una interfaz compartida de Ollama; no reemplaza los dashboards o las consolas propios de cada agente.
 
 ### Ollama y Node.js
 

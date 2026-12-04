@@ -1,14 +1,14 @@
-# SMR WinUtil v0.2.7
+# SMR WinUtil v0.2.8
 
 Herramienta técnica para Windows destinada a aulas, laboratorios y equipos administrados. Reúne despliegue de software, diagnóstico de red, mantenimiento, inventario de hardware, inteligencia artificial local y agentes de automatización.
 
 ## Descargar e instalar
 
-[**Descargar SMR WinUtil v0.2.7 para Windows**](https://github.com/1DEVTYR/smr_winutil/raw/refs/heads/main/dist/SMR_WinUtil_v0.2.7.zip)
+[**Descargar SMR WinUtil v0.2.8 para Windows**](https://github.com/1DEVTYR/smr_winutil/raw/refs/heads/main/dist/SMR_WinUtil_v0.2.8.zip)
 
 1. Descarga y extrae el ZIP completo.
-2. Conserva `SMR_WinUtil_v0.2.7.exe` junto a `jarvis.exe`, `OPENJARVIS-LICENSE.txt`, `README.md`, `GUIA_USUARIO.md`, `LICENSE.txt` y la carpeta `assets`.
-3. Ejecuta `SMR_WinUtil_v0.2.7.exe`.
+2. Conserva `SMR_WinUtil_v0.2.8.exe` junto a `jarvis.exe`, `OPENJARVIS-LICENSE.txt`, `README.md`, `GUIA_USUARIO.md`, `LICENSE.txt` y la carpeta `assets`.
+3. Ejecuta `SMR_WinUtil_v0.2.8.exe`.
 4. Acepta el aviso UAC: la aplicación solicita permisos de administrador para ejecutar instalaciones y tareas de mantenimiento.
 
 La aplicación es portable y no crea por sí sola una entrada de desinstalación.
@@ -17,16 +17,16 @@ Instalación por PowerShell:
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$zip = Join-Path $env:TEMP 'SMR_WinUtil_v0.2.7.zip'
+$zip = Join-Path $env:TEMP 'SMR_WinUtil_v0.2.8.zip'
 $installPath = Join-Path $env:LOCALAPPDATA 'Programs\SMR_WinUtil'
 
 Invoke-WebRequest `
-  -Uri 'https://github.com/1DEVTYR/smr_winutil/raw/refs/heads/main/dist/SMR_WinUtil_v0.2.7.zip' `
+  -Uri 'https://github.com/1DEVTYR/smr_winutil/raw/refs/heads/main/dist/SMR_WinUtil_v0.2.8.zip' `
   -OutFile $zip
 
 New-Item -ItemType Directory -Path $installPath -Force | Out-Null
 Expand-Archive -Path $zip -DestinationPath $installPath -Force
-& (Join-Path $installPath 'SMR_WinUtil_v0.2.7.exe')
+& (Join-Path $installPath 'SMR_WinUtil_v0.2.8.exe')
 ```
 
 ## Pestañas disponibles
@@ -39,7 +39,7 @@ Expand-Archive -Path $zip -DestinationPath $installPath -Force
 | **Hardware e Informe** | Consulta CPU, memoria, GPU, placa, BIOS, discos, adaptadores y uso actual; permite actualizar datos y exportar un informe HTML. |
 | **IA Local** | Prepara Ollama y OpenJarvis, descarga modelos ligeros, chatea localmente y abre JARVIS en `127.0.0.1:8765`, con integración Obsidian. |
 | **Claude Code** | Comprueba e instala Ollama, descarga `qwen2.5-coder:1.5b`, inicia Claude Code con el proveedor local y abre el chat web en `127.0.0.1:8767`, compatible con la misma bóveda Obsidian. |
-| **Agentes Locales** | Instala Node.js/Ollama y prepara OpenClaw, Hermes Agent, Codex CLI y n8n local en `127.0.0.1:5678`. |
+| **Agentes Locales** | Prepara OpenClaw, Hermes, Codex CLI y n8n; abre un chat web JARVIS compartido para modelos Ollama con Obsidian. |
 
 ## Preparación de IA
 
@@ -48,6 +48,7 @@ Las funciones de IA son opcionales. Instalar SMR WinUtil no descarga automática
 - En **IA Local**, usa **Instalar JARVISBuild** para instalar Ollama si hace falta, descargar el modelo seleccionado e iniciar OpenJarvis en `127.0.0.1:8000`.
 - En **Claude Code**, instala primero el cliente oficial de Claude Code y pulsa **Comprobar requisitos**.
 - En **Agentes Locales**, instala Node.js LTS para Codex CLI y n8n.
+- En **Agentes Locales**, pulsa **Abrir chat web** para conversar en el navegador con los modelos Ollama y la memoria Obsidian compartida.
 
 La primera descarga de modelos puede tardar y necesita Internet.
 
