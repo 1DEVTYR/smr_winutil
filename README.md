@@ -1,16 +1,19 @@
-# SMR WinUtil
+# SMR WinUtil v0.2.6
 
-Herramientas de mantenimiento, hardware, redes e inteligencia artificial local para Windows.
+Herramienta técnica para Windows destinada a aulas, laboratorios y equipos administrados. Reúne despliegue de software, diagnóstico de red, mantenimiento, inventario de hardware, inteligencia artificial local y agentes de automatización.
 
 ## Descargar e instalar
 
 [**Descargar SMR WinUtil v0.2.6 para Windows**](https://github.com/1DEVTYR/smr_winutil/raw/refs/heads/main/dist/SMR_WinUtil_v0.2.6.zip)
 
-1. Descarga y extrae el archivo ZIP.
-2. Ejecuta `SMR_WinUtil_v0.2.6.exe`.
-3. Acepta el aviso de Windows: la aplicación solicita permisos de administrador al iniciarse.
+1. Descarga y extrae el ZIP completo.
+2. Conserva `SMR_WinUtil_v0.2.6.exe` junto a `jarvis.exe`, `OPENJARVIS-LICENSE.txt`, `README.md`, `GUIA_USUARIO.md`, `LICENSE.txt` y la carpeta `assets`.
+3. Ejecuta `SMR_WinUtil_v0.2.6.exe`.
+4. Acepta el aviso UAC: la aplicación solicita permisos de administrador para ejecutar instalaciones y tareas de mantenimiento.
 
-También puedes descargarlo, extraerlo y ejecutarlo desde PowerShell:
+La aplicación es portable y no crea por sí sola una entrada de desinstalación.
+
+Instalación por PowerShell:
 
 ```powershell
 $ErrorActionPreference = 'Stop'
@@ -26,36 +29,58 @@ Expand-Archive -Path $zip -DestinationPath $installPath -Force
 & (Join-Path $installPath 'SMR_WinUtil_v0.2.6.exe')
 ```
 
-La aplicación es portable: este método extrae los archivos, pero no crea una entrada de desinstalación. Para ver el logo ASCII, la autoría y los mensajes en la misma ventana, abre PowerShell con **Ejecutar como administrador** antes de pegar el bloque. Si PowerShell no está elevado, Windows muestra el aviso UAC y abre una consola separada para la aplicación.
+## Pestañas disponibles
 
-## Funciones
+| Pestaña | Funciones principales |
+|---|---|
+| **Despliegue de Aula** | Instala o actualiza software con WinGet, exporta scripts `.ps1`, cancela tareas y gestiona un instalador local asistido de Cisco Packet Tracer. |
+| **Red y Servicios** | Inventario de adaptadores, tabla ARP y rutas, puertos locales, redes Wi-Fi, escaneo limitado a redes privadas, tráfico, `pktmon`, auditoría y panel web local. |
+| **Mantenimiento** | Limpia temporales, ejecuta SFC, DISM, análisis de disco, Defender, DNS y Spooler; configura extensiones y archivos ocultos y activa el plan de alto rendimiento. |
+| **Hardware e Informe** | Consulta CPU, memoria, GPU, placa, BIOS, discos, adaptadores y uso actual; permite actualizar datos y exportar un informe HTML. |
+| **IA Local** | Prepara Ollama y OpenJarvis, descarga modelos ligeros, chatea localmente y abre JARVIS en `127.0.0.1:8765`. |
+| **Claude Code** | Comprueba e instala Ollama, descarga `qwen2.5-coder:1.5b`, inicia Claude Code con el proveedor local y abre el chat web en `127.0.0.1:8767`. |
+| **Agentes Locales** | Instala Node.js/Ollama y prepara OpenClaw, Hermes Agent, Codex CLI y n8n local en `127.0.0.1:5678`. |
 
-- Mantenimiento del sistema e información de hardware.
-- Herramientas para revisar la configuración de red.
-- Asistente JARVIS con modelos locales de Ollama.
-- Chat local de código con Ollama, separado del cliente oficial de Claude Code.
-- Paneles para OpenClaw, Hermes Agent, Codex con Ollama y automatizaciones locales con n8n.
-- Uso de Claude Code local desde VS Code con el modelo de Ollama.
+## Preparación de IA
 
-[Consulta la guía de usuario de JARVIS y Claude Code](GUIA_USUARIO.md).
+Las funciones de IA son opcionales. Instalar SMR WinUtil no descarga automáticamente Ollama ni todos los modelos.
 
-La interfaz web de JARVIS viene dentro de SMR WinUtil y se abre en el propio equipo (`127.0.0.1`); no es un sitio web público independiente. Para recibir una interfaz actualizada, descarga la versión más reciente del ZIP de arriba y vuelve a abrir la aplicación.
+- En **IA Local**, usa **Instalar JARVISBuild** para instalar Ollama si hace falta, descargar el modelo seleccionado e iniciar OpenJarvis en `127.0.0.1:8000`.
+- En **Claude Code**, instala primero el cliente oficial de Claude Code y pulsa **Comprobar requisitos**.
+- En **Agentes Locales**, instala Node.js LTS para Codex CLI y n8n.
 
-> **Importante:** extrae el ZIP completo y conserva `jarvis.exe` junto a `SMR_WinUtil_v0.2.6.exe`. OpenJarvis ya viene incluido, sin necesitar Python. En **IA Local**, pulsa **Instalar JARVISBuild** para instalar Ollama si hace falta, descargar el modelo e iniciar la API local; esta preparación inicial necesita Internet y puede tardar. Al terminar, JARVIS no abrirá el navegador automáticamente: pulsa **Abrir chat web** cuando quieras.
+La primera descarga de modelos puede tardar y necesita Internet.
 
-La pestaña **Agentes Locales** ofrece instaladores oficiales de OpenClaw y Hermes, Codex CLI conectado al modelo local de Ollama y n8n limitado a `127.0.0.1:5678`. Node.js LTS se puede preparar desde el mismo panel. Los agentes iniciados heredan los permisos de administrador de SMR WinUtil: trabaja en carpetas confiables y revisa sus autorizaciones antes de permitirles ejecutar herramientas o conectar canales externos.
+## Seguridad y permisos
 
-Las funciones de inteligencia artificial son opcionales. Algunas funciones de voz dependen de los servicios disponibles en el navegador.
+SMR WinUtil ejecuta operaciones administrativas y puede iniciar procesos que lean, modifiquen o ejecuten acciones en el equipo. Los agentes iniciados desde la aplicación heredan sus permisos de administrador.
 
-## Privacidad
+- Revisa cada confirmación antes de continuar.
+- Usa carpetas de trabajo conocidas y confiables.
+- No expongas los puertos locales a Internet.
+- El escáner de red solo acepta redes privadas.
+- OpenClaw, Hermes y otros agentes externos pueden conectar servicios o canales solo si los configuras.
 
-El historial y los recuerdos de los asistentes se guardan en el equipo. JARVIS y el chat local se comunican con el modelo local configurado. El reconocimiento de voz puede depender del navegador y de sus servicios.
+## Privacidad y almacenamiento
 
-## Licencia
+Ollama, OpenJarvis, JARVIS y el chat local funcionan en el equipo mediante direcciones `127.0.0.1`. El historial y los datos locales se conservan en el equipo. Las funciones de voz de las interfaces web pueden depender del navegador.
 
-La descarga y el uso se rigen por [LICENSE.txt](LICENSE.txt). La licencia permite instalar y utilizar SMR WinUtil en equipos propios, laboratorios docentes y entornos gestionados por un usuario autorizado. No permite redistribuir, vender, sublicenciar, modificar ni distribuir el código fuente sin autorización expresa por escrito del titular. Las dependencias y aplicaciones externas tienen sus propias licencias.
+Direcciones principales:
 
-## Proyecto y soporte
+- JARVIS web: `http://127.0.0.1:8765`
+- OpenJarvis API: `http://127.0.0.1:8000`
+- Ollama: `http://127.0.0.1:11434`
+- Chat local de Claude Code: `http://127.0.0.1:8767`
+- Panel local de red: `http://127.0.0.1:8766`
+- n8n: `http://127.0.0.1:5678`
+
+## Documentación y soporte
+
+Consulta [GUIA_USUARIO.md](GUIA_USUARIO.md) para instrucciones detalladas de JARVIS, Claude Code y los agentes locales.
 
 - [Repositorio del proyecto](https://github.com/1DEVTYR/smr_winutil)
 - [Reportar un problema](https://github.com/1DEVTYR/smr_winutil/issues)
+
+## Licencia
+
+El uso se rige por [LICENSE.txt](LICENSE.txt). La licencia permite instalar y utilizar SMR WinUtil en equipos propios, laboratorios docentes y entornos gestionados por un usuario autorizado. No permite redistribuir, vender, sublicenciar, modificar ni distribuir el código fuente sin autorización escrita del titular. Ollama, OpenJarvis, Claude Code y las aplicaciones externas tienen sus propias licencias.

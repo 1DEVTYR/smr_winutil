@@ -1,22 +1,118 @@
-# Guía práctica de JARVIS y Claude Code
+# Manual de usuario de SMR WinUtil
 
-SMR WinUtil incluye interfaces para asistentes locales, pero **instalar SMR WinUtil no instala automáticamente todos sus motores, modelos ni clientes**. Completa los pasos de preparación antes de usar cada herramienta.
+Esta guía explica la preparación y el uso de las funciones principales de SMR WinUtil v0.2.6. Instalar la aplicación no instala automáticamente todos los motores, modelos, clientes o agentes externos.
 
-> **Importante:** JARVIS y el chat local de código se ejecutan en tu equipo. `127.0.0.1` significa “este equipo”; no es una página pública alojada en Internet.
+Ejecuta SMR WinUtil como administrador para permitir operaciones de sistema. El administrador puede rechazar una operación cancelando su confirmación.
 
-## JARVISBuild
+## Inicio general
 
-JARVIS combina el chat de SMR WinUtil, el servidor local de OpenJarvis y modelos de Ollama.
+La ventana contiene siete pestañas:
 
-### Instalar y preparar
+1. **Despliegue de Aula**
+2. **Red y Servicios**
+3. **Mantenimiento**
+4. **Hardware e Informe**
+5. **IA Local**
+6. **Claude Code**
+7. **Agentes Locales**
 
-1. Extrae el ZIP completo y deja `jarvis.exe` en la misma carpeta que `SMR_WinUtil_v0.2.6.exe`; OpenJarvis ya viene incluido y no requiere instalar Python.
-2. Abre SMR WinUtil y entra en **IA Local**.
-3. Selecciona un modelo ligero. `qwen2.5:0.5b` es el modelo inicial; los modelos más grandes suelen necesitar más memoria y espacio.
-4. Pulsa **Instalar JARVISBuild** y espera a que termine. La preparación instala Ollama si hace falta, descarga el primer modelo e inicia la API OpenJarvis en `127.0.0.1:8000`.
-5. El navegador no se abre automáticamente. Pulsa **Abrir chat web** cuando quieras abrir la interfaz local; el indicador superior muestra el motor y el modelo activo.
+La consola inferior registra las tareas, advertencias y resultados. Si cierras la aplicación mientras hay una tarea activa, se solicitará confirmación.
 
-La aplicación instala Ollama automáticamente. Si prefieres comprobarla o prepararla desde PowerShell, usa:
+## 1. Despliegue de Aula
+
+Selecciona los programas que quieras instalar y pulsa **Instalar Seleccionados**. Las instalaciones se realizan mediante WinGet. Usa **Marcar todo** o **Ninguno** para cambiar la selección rápidamente.
+
+Otros controles:
+
+- **Actualizar Todo:** ejecuta la actualización de los paquetes detectados por WinGet.
+- **Actualizar VirtualBox:** intenta actualizar solo VirtualBox.
+- **Exportar Script (.ps1):** genera un script PowerShell con los paquetes seleccionados.
+- **Cancelar:** interrumpe una tarea en curso.
+- **Abrir carpeta:** abre la carpeta `instaladores` usada por Cisco Packet Tracer.
+- **Instalar Packet Tracer (Asistido):** busca un instalador `.exe` local y lo ejecuta con opciones silenciosas.
+- **Abrir Packet Tracer:** abre una instalación existente detectada en el registro o en rutas habituales.
+
+Coloca el instalador de Packet Tracer en `instaladores/`. La aplicación busca nombres que contengan “Packet” y “Tracer”.
+
+## 2. Red y Servicios
+
+La pestaña dispone de cuatro áreas:
+
+### Inventario
+
+Muestra adaptadores activos, direcciones IPv4/MAC, puerta de enlace, tabla ARP, rutas y conexiones locales.
+
+Puedes abrir la puerta de enlace predeterminada en el navegador, actualizar el inventario y consultar puertos locales con `netstat`.
+
+### Wi-Fi / Wardriving
+
+Permite consultar redes visibles y perfiles Wi-Fi conocidos mediante `netsh`. El botón **Exportar JSON** guarda el resultado. Esta función muestra información local y no realiza ataques ni descifra contraseñas.
+
+### Escáner
+
+Introduce una red en formato CIDR y el timeout de cada prueba. El escáner solo acepta redes privadas y limita automáticamente las redes demasiado grandes.
+
+Ejemplo seguro:
+
+```text
+Red/CIDR: 192.168.1.0/24
+Timeout ms: 350
+```
+
+La prueba realiza ping y consulta puertos habituales. No escanee una red que no administres. Puedes cancelar el proceso.
+
+### Tráfico
+
+Permite consultar conexiones actuales, estadísticas por proceso e iniciar una captura de 30 segundos con `pktmon`. El archivo capturado puede abrirse con herramientas como Wireshark o TShark si están instaladas.
+
+Los resultados se pueden exportar como JSON desde **Exportar informe**. **Abrir panel web** inicia un panel local en `http://127.0.0.1:8766`.
+
+## 3. Mantenimiento
+
+Las operaciones disponibles solicitan confirmación:
+
+- Limpiar temporales del usuario.
+- Comprobar archivos de Windows con `sfc /scannow`.
+- Reparar la imagen de Windows con DISM.
+- Reiniciar la cola de impresión.
+- Analizar el disco del sistema.
+- Ejecutar un análisis rápido de Microsoft Defender.
+- Vaciar la caché DNS.
+
+Los switches permiten mostrar u ocultar extensiones y archivos ocultos en el Explorador. El plan **Alto rendimiento** puede aumentar el consumo eléctrico. **Reiniciar Explorador** vuelve a iniciar la barra de tareas y el Explorador.
+
+Algunos controles dependen de las herramientas incluidas en Windows y pueden tardar varios minutos.
+
+## 4. Hardware e Informe
+
+**Actualizar** recopila uso de CPU, frecuencia, RAM, GPU, placa base, BIOS, discos, particiones, adaptadores y tiempo de actividad.
+
+Recomendaciones:
+
+- Usa **Actualizar** después de cambiar una pieza o una configuración.
+- Usa **Exportar HTML** para guardar el inventario completo.
+- Revisa los datos WMI/CIM si aparece “N/D” o un error de recopilación.
+
+El informe HTML incluye un resumen visual y secciones detalladas. No cambia la configuración del equipo.
+
+## JARVISBuild e IA Local
+
+JARVIS combina una interfaz local, Ollama y el servidor OpenJarvis.
+
+### Preparación
+
+1. Extrae el ZIP completo y conserva `jarvis.exe` junto a `SMR_WinUtil_v0.2.6.exe`.
+2. Abre **IA Local**.
+3. Selecciona uno o varios modelos en **MODELOS LIVIANOS**.
+4. Pulsa **Descargar seleccionados** o usa **Instalar JARVISBuild**.
+5. Espera a que Ollama responda y termine la descarga.
+6. Pulsa **Abrir chat web** para usar JARVIS en el navegador.
+
+El modelo inicial es `qwen2.5:0.5b`. También están disponibles modelos como `qwen3.5:2b`, `llama3.2:1b`, `gemma3:1b`, `phi3:mini` y variantes de Qwen/DeepSeek. Los modelos más grandes necesitan más RAM y espacio.
+
+El panel puede instalar Ollama mediante WinGet, actualizarla e iniciar el motor. Si WinGet no está disponible, instala **App Installer** desde Microsoft Store o Ollama desde [ollama.com/download](https://ollama.com/download).
+
+Comprobación manual:
 
 ```powershell
 winget install --id Ollama.Ollama -e
@@ -25,61 +121,67 @@ ollama pull qwen2.5:0.5b
 ollama list
 ```
 
-Si `ollama` no se reconoce después de instalarla, cierra y vuelve a abrir PowerShell. No es necesario instalar Ollama de nuevo si ya funciona.
+### Uso del panel
 
-Si SMR WinUtil indica que WinGet no está disponible, instala **App Installer** desde Microsoft Store o descarga Ollama desde [ollama.com/download](https://ollama.com/download). Después, vuelve a SMR WinUtil y pulsa **Instalar Ollama** o **Instalar JARVISBuild**; la aplicación comprobará que el motor local responde antes de continuar.
+- Cambia el modelo desde el selector.
+- Pulsa **Nueva conversación** para iniciar una conversación nueva.
+- Escribe una pregunta y pulsa **Enviar**.
+- Pulsa **Iniciar motor** si OpenJarvis no está activo.
+- **Actualizar Ollama** intenta actualizar el paquete instalado por WinGet.
 
-![Pantalla principal de JARVIS con el historial, chat y panel Obsidian](assets/jarvis-home.png)
+La charla dentro del panel usa OpenJarvis en `127.0.0.1:8000`.
 
-### Conversaciones, ajustes y memoria
+### Interfaz web
 
-- Escribe en el cuadro inferior y pulsa **Enviar**. Usa **Nueva sesión** para empezar otra conversación y selecciona una conversación del panel izquierdo para recuperarla. Los chats se guardan automáticamente en este equipo.
-- El selector superior cambia el modelo activo. Los modelos adicionales se descargan desde **Configuración** o desde la lista de modelos de **IA Local**.
-- Pulsa **⚙ Configuración** para cambiar idioma, voz, lectura automática y ruta de la bóveda Obsidian. Las preferencias se guardan localmente.
-- Activa **Memoria Obsidian** en el cuadro de mensaje para que JARVIS busque notas relevantes de la bóveda y las use como contexto. Con el interruptor apagado, no se añaden notas al contexto.
-- Pulsa **Guardar en memoria (Obsidian)** en una respuesta para crear una nota. **Archivar sesión en Obsidian** resume la conversación en `Sesiones`.
-- La ruta inicial de la bóveda es `.\obsidian_memory`. También puedes indicar una bóveda existente. Se crean las carpetas `Notas_JARVIS` y `Sesiones`; puedes abrir esa carpeta como bóveda desde Obsidian.
+**Abrir chat web** inicia una interfaz local en `http://127.0.0.1:8765`. Esta página y el servicio API solo escuchan en el equipo.
 
-![Configuración de idioma, voz y ruta de la bóveda Obsidian](assets/jarvis-settings.png)
+La interfaz web puede incluir conversaciones, voz, configuración y memoria Obsidian según las funciones disponibles. Para guardarla o recuperarla:
 
-El historial y las preferencias de JARVIS se conservan en este equipo. Las notas guardadas son archivos Markdown locales que puedes consultar desde Obsidian o desde el Explorador.
+- La ruta predeterminada de la bóveda es `obsidian_memory`.
+- Las notas pueden guardarse en `Notas_JARVIS`.
+- Las sesiones archivadas pueden guardarse en `Sesiones`.
+- Puedes indicar otra bóveda existente desde la configuración web.
+
+El historial y las preferencias se mantienen localmente. No se necesitan claves API para usar Ollama local.
 
 ## Claude Code con Ollama
 
-La pestaña **Claude Code** usa dos componentes diferentes: el cliente de terminal **Claude Code**, que se instala aparte, y Ollama con el modelo local `qwen2.5-coder:1.5b`. El chat web de código incluido en SMR WinUtil es una interfaz local independiente; no es la web oficial de Anthropic.
+Claude Code usa dos componentes: el cliente oficial instalado aparte y el modelo local `qwen2.5-coder:1.5b`.
 
-### 1. Instalar el cliente Claude Code en PowerShell
+### Instalar Claude Code
 
-Abre PowerShell normal (no hace falta ejecutarlo como administrador) y ejecuta el instalador oficial recomendado:
+Ejecuta en PowerShell normal:
 
 ```powershell
 irm https://claude.ai/install.ps1 | iex
 ```
 
-Al terminar, cierra y abre una ventana nueva de PowerShell y comprueba la instalación:
+Comprueba la instalación:
 
 ```powershell
 claude --version
 claude doctor
 ```
 
-Como alternativa, puedes instalarlo con WinGet:
+Alternativa con WinGet:
 
 ```powershell
 winget install Anthropic.ClaudeCode
+winget upgrade Anthropic.ClaudeCode
 ```
 
-WinGet no actualiza Claude Code automáticamente. Para buscar actualizaciones, ejecuta `winget upgrade Anthropic.ClaudeCode`. Git for Windows es opcional, pero se recomienda para disponer de Bash.
+También puedes pulsar **Guía oficial Claude Code** desde la pestaña.
 
-### 2. Preparar Ollama y el modelo local
+### Preparar Ollama
 
-En SMR WinUtil, abre **Claude Code**:
+En **Claude Code**:
 
-1. Pulsa **Instalar Ollama** si aún no la tienes.
-2. Pulsa **Descargar modelo de código** y espera a que finalice.
-3. Pulsa **Comprobar requisitos**. Deben estar disponibles Claude Code, Ollama y `qwen2.5-coder:1.5b`.
+1. Pulsa **Instalar Ollama** si no está instalada.
+2. Pulsa **Descargar modelo de código**.
+3. Pulsa **Comprobar requisitos**.
+4. Confirma que aparecen disponibles Claude Code, Ollama y `qwen2.5-coder:1.5b`.
 
-También puedes preparar Ollama desde PowerShell si ya está instalada:
+Preparación manual:
 
 ```powershell
 ollama --version
@@ -87,48 +189,98 @@ ollama pull qwen2.5-coder:1.5b
 ollama list
 ```
 
-### 3. Iniciar y usar
+### Ejecutar
 
-- Pulsa **Iniciar Claude Code con Ollama** para abrir el cliente en otra terminal. Lee la confirmación de permisos antes de continuar: Claude Code puede leer y editar archivos y ejecutar comandos.
-- Para trabajar desde VS Code, pulsa **Elegir carpeta de trabajo**, luego **Abrir en VS Code** y **Copiar comando para terminal VS Code**. Pega el comando en la terminal integrada de esa misma carpeta. También puedes iniciar Claude Code desde su botón del panel; se usará la carpeta elegida.
-- Para probar la conexión desde PowerShell, sitúate en la carpeta de proyecto deseada y ejecuta:
+- **Iniciar Claude Code con Ollama** abre Claude Code en una terminal separada.
+- **Elegir carpeta de trabajo** selecciona el proyecto que Claude podrá usar.
+- **Abrir en VS Code** abre la carpeta elegida.
+- **Copiar comando para terminal VS Code** copia el comando de lanzamiento para pegarlo en la terminal integrada.
+
+También puedes usar:
 
 ```powershell
 ollama launch claude --model qwen2.5-coder:1.5b
 ```
 
-Este comando conecta Claude Code con Ollama local; no es lo mismo que ejecutar `claude` sin configurar un proveedor. La primera ejecución puede pedir confirmaciones del cliente. No pegues claves API para usar el modelo local.
-- **Abrir interfaz web de chat** abre el chat local de código cuando los tres requisitos están listos. Sus conversaciones y recuerdos se guardan por separado de JARVIS.
+Al iniciar Claude Code:
 
-![Interfaz local de chat de código con Ollama](assets/claude-chat.png)
+- El proceso puede leer y modificar archivos.
+- Puede ejecutar comandos de terminal.
+- Revisa siempre los permisos o cambios propuestos.
+- El asistente utiliza el modelo local y no requiere pegar claves API para esa conexión.
 
-Los pasos y comandos de instalación corresponden a Claude Code oficial y Ollama. Consulta también la [guía oficial de instalación de Claude Code](https://code.claude.com/docs/en/setup) y la [guía de Ollama para Claude Code](https://docs.ollama.com/integrations/claude-code) si cambian los requisitos.
+**Abrir interfaz web de chat** inicia el chat local independiente en `http://127.0.0.1:8767` una vez completados los requisitos. Sus conversaciones están separadas de JARVIS.
 
-## Agentes locales y automatización
+## Agentes Locales
 
-La pestaña **Agentes Locales** agrupa cuatro paneles independientes:
+La pestaña contiene una base local y cuatro herramientas.
 
-- **OpenClaw:** ejecuta su instalador oficial de Windows en una consola PowerShell visible y completa allí la configuración. Selecciona Ollama como proveedor si quieres usar un modelo local; el dashboard se abre con el botón **Abrir dashboard**.
-- **Hermes Agent:** instala con el instalador oficial de Nous Research. Para conectarlo al motor local, inicia Hermes y usa `hermes model` para elegir Ollama.
-- **Codex local:** instala el CLI oficial con npm, prepara `qwen3.5:4b` con Ollama y ejecuta `ollama launch codex`. El botón **Iniciar local** solicita una carpeta de trabajo.
-- **n8n:** instala con npm y arranca el editor local en `http://127.0.0.1:5678`. El servicio se configura para escuchar solo en loopback; el botón **Detener** cierra el proceso iniciado por SMR WinUtil.
+### Ollama y Node.js
 
-Codex y n8n requieren Node.js LTS; el panel puede instalarlo mediante WinGet. SMR WinUtil se ejecuta como administrador, así que los instaladores y agentes iniciados desde sus paneles heredan esos permisos. Lee las confirmaciones, selecciona carpetas adecuadas y revisa las autorizaciones antes de permitir cambios o comandos. OpenClaw y Hermes pueden conectarse a canales o servicios externos solo si los configuras. La instancia local de n8n no publica webhooks por Internet.
+- **Instalar Ollama** prepara el motor local.
+- **Instalar Node.js LTS** prepara npm y Node.js mediante WinGet.
+- **Descargar modelo Codex** prepara `qwen3.5:4b`.
+- **Actualizar estado** vuelve a detectar las herramientas y servicios.
 
-## Direcciones locales y privacidad
+### OpenClaw
+
+**Instalar / configurar** abre el instalador oficial en una consola PowerShell visible. Completa allí la configuración y revisa los permisos. **Abrir dashboard** abre el dashboard después de instalar y arrancar OpenClaw.
+
+### Hermes Agent
+
+**Instalar Hermes** ejecuta el instalador oficial. Después usa **Abrir Hermes** y elige una carpeta de trabajo. Para elegir Ollama como proveedor, inicia Hermes y usa `hermes model`.
+
+### Codex local
+
+Requisitos:
+
+1. Node.js LTS.
+2. Ollama.
+3. Modelo `qwen3.5:4b`.
+4. Codex CLI instalado mediante npm.
+
+Pulsa **Instalar Codex CLI**, descarga el modelo desde la base local y usa **Iniciar local**. La aplicación solicita una carpeta y abre:
+
+```text
+ollama launch codex
+```
+
+Codex puede leer y modificar esa carpeta y ejecutar comandos.
+
+### n8n
+
+Requisitos:
+
+- Node.js LTS.
+- Paquete n8n instalado mediante npm.
+
+Usa **Iniciar local** para arrancar el servicio y abrir el editor. n8n escucha únicamente en `127.0.0.1:5678`. **Abrir editor** abre la dirección y **Detener** termina el proceso iniciado por SMR WinUtil.
+
+Los flujos pueden ejecutar acciones, llamadas y comandos. Configura credenciales solo en fuentes confiables.
+
+## Direcciones locales
 
 - JARVIS web: `http://127.0.0.1:8765`
-- API local de OpenJarvis: `http://127.0.0.1:8000`
+- API OpenJarvis: `http://127.0.0.1:8000`
 - Ollama: `http://127.0.0.1:11434`
-- Editor local de n8n: `http://127.0.0.1:5678`
+- Chat de Claude Code: `http://127.0.0.1:8767`
+- Panel de red: `http://127.0.0.1:8766`
+- n8n: `http://127.0.0.1:5678`
 
-Estos servicios están pensados para usarse en el mismo equipo. No expongas esos puertos a Internet. El historial, los ajustes y los recuerdos locales permanecen en el equipo; las funciones de reconocimiento de voz pueden depender del navegador.
+No publiques estos puertos mediante port forwarding ni reglas de firewall sin una necesidad clara y autorizada.
 
 ## Problemas frecuentes
 
-- **El chat aparece deshabilitado o no hay modelos:** termina primero la instalación y descarga al menos un modelo. Después pulsa **Actualizar modelos** o **Comprobar requisitos**.
-- **Ollama no responde:** comprueba `ollama list`; reinicia SMR WinUtil o inicia el motor desde la pestaña correspondiente.
-- **PowerShell no encuentra `claude` u `ollama`:** abre una ventana nueva de PowerShell tras instalar. Comprueba con `claude --version` u `ollama --version`.
-- **Claude Code no se encuentra en SMR WinUtil:** completa su instalación oficial y vuelve a pulsar **Comprobar requisitos**.
-- **Winget muestra `0x80070020`:** Windows no pudo acceder a un archivo que otro proceso está usando. Cierra Ollama y otros instaladores; si sigue fallando, reinicia Windows y prueba una vez más.
-- **La bóveda no muestra notas:** verifica la ruta en **Configuración**, activa **Memoria Obsidian** y pulsa **Actualizar notas**.
+- **WinGet no está disponible:** instala App Installer desde Microsoft Store y vuelve a intentarlo.
+- **Ollama no responde:** abre una nueva consola, ejecuta `ollama list` y usa **Iniciar motor** o **Instalar Ollama**.
+- **El modelo no aparece:** espera a que termine la descarga o pulsa **Actualizar estado** según la pestaña.
+- **Claude Code no se encuentra:** cierra y abre una nueva terminal después de instalarlo y pulsa **Comprobar requisitos**.
+- **La terminal no reconoce `claude` u `ollama`:** abre una ventana nueva de PowerShell para actualizar el entorno PATH.
+- **WinGet devuelve `0x80070020`:** otro proceso usa el archivo. Cierra instaladores y Ollama, reinicia Windows si persiste y prueba de nuevo.
+- **n8n no abre:** pulsa **Iniciar local** antes de **Abrir editor** y confirma que `127.0.0.1:5678` no está ocupado.
+- **La bóveda no muestra notas:** usa una ruta válida, activa la memoria desde la interfaz web y revisa las carpetas `Notas_JARVIS` y `Sesiones`.
+- **Un escáner no funciona:** verifica que la red sea privada, CIDR válido y que el firewall permita la consulta local.
+
+## Licencia y soporte
+
+Consulta [LICENSE.txt](LICENSE.txt) para conocer las condiciones de uso. Reporta incidencias o solicita mejoras en [GitHub Issues](https://github.com/1DEVTYR/smr_winutil/issues).
